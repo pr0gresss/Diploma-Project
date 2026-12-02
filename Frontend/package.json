@@ -6,7 +6,13 @@
     "start": "ng serve",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
-    "test": "ng test"
+    "test": "ng test",
+    "format:check": "prettier --check \"src/**/*.{ts,html,scss}\"",
+    "typecheck": "tsc --noEmit -p tsconfig.app.json",
+    "audit:ci": "npm audit --omit=dev --audit-level=high",
+    "lint": "oxlint --type-aware src/",
+    "format": "prettier --write \"src/**/*.{ts,html,scss}\"",
+    "test:ci": "ng test --configuration ci"
   },
   "private": true,
   "packageManager": "npm@12.1.0",
@@ -27,6 +33,9 @@
     "jsdom": "^30.0.0",
     "prettier": "^3.8.1",
     "typescript": "~6.0.2",
-    "vitest": "^5.0.0"
+    "vitest": "^5.0.0",
+    "oxlint": "^1.58.0",
+    "oxlint-tsgolint": "^7.0.2001",
+    "@vitest/coverage-v8": "^5.0.0"
   }
 }

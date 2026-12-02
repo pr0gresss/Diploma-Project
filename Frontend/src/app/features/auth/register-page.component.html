@@ -57,7 +57,9 @@
             [attr.aria-describedby]="fieldError('password') ? 'register-password-error' : null"
           />
           @if (fieldError('password')) {
-            <small class="field-error" id="register-password-error">{{ fieldError('password') }}</small>
+            <small class="field-error" id="register-password-error">{{
+              fieldError('password')
+            }}</small>
           } @else {
             <small class="field-hint">Use at least 12 characters.</small>
           }
@@ -72,10 +74,14 @@
             placeholder="Enter your password again"
             [class.invalid]="fieldError('confirmPassword')"
             [attr.aria-invalid]="fieldError('confirmPassword') ? 'true' : null"
-            [attr.aria-describedby]="fieldError('confirmPassword') ? 'register-confirm-error' : null"
+            [attr.aria-describedby]="
+              fieldError('confirmPassword') ? 'register-confirm-error' : null
+            "
           />
           @if (fieldError('confirmPassword')) {
-            <small class="field-error" id="register-confirm-error">{{ fieldError('confirmPassword') }}</small>
+            <small class="field-error" id="register-confirm-error">{{
+              fieldError('confirmPassword')
+            }}</small>
           }
         </label>
 

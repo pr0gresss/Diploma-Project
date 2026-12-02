@@ -3742,7 +3742,7 @@
         ]
       },
       "delete": {
-        "description": "Delete a quiz without submitted attempts",
+        "description": "Delete a quiz and its submitted attempts",
         "operationId": "deleteQuiz",
         "parameters": [
           {
@@ -3841,7 +3841,7 @@
             "bearerAuth": []
           }
         ],
-        "summary": "Delete a quiz without submitted attempts",
+        "summary": "Delete a quiz and its submitted attempts",
         "tags": [
           "Quizzes"
         ]
@@ -4671,7 +4671,7 @@
         ]
       },
       "post": {
-        "description": "Submit selectedOptionIds for every question: one ID for SINGLE_CHOICE/SELECT, one or more for MULTI_SELECT. Multi-select is correct only when the complete correct set is selected with no extras; order is irrelevant. Legacy selectedOptionId is accepted instead of the array, not alongside it. User ID and score are never accepted. Every submission creates a new attempt; retries are not idempotent.",
+        "description": "Submit selectedOptionIds for answered questions; unanswered questions may be omitted or sent with an empty array and are graded incorrect. Use one ID for SINGLE_CHOICE/SELECT and one or more for MULTI_SELECT. Multi-select is correct only when the complete correct set is selected with no extras; order is irrelevant. Legacy selectedOptionId is accepted instead of the array, not alongside it. User ID and score are never accepted. Every submission creates a new attempt; retries are not idempotent.",
         "operationId": "submitQuizAttempt",
         "parameters": [
           {
@@ -4694,7 +4694,6 @@
                 "type": "object",
                 "properties": {
                   "answers": {
-                    "minItems": 1,
                     "maxItems": 100,
                     "type": "array",
                     "items": {
@@ -4712,7 +4711,6 @@
                           "description": "Legacy single-selection field. Prefer selectedOptionIds; do not supply both."
                         },
                         "selectedOptionIds": {
-                          "minItems": 1,
                           "maxItems": 10,
                           "type": "array",
                           "items": {

@@ -134,7 +134,10 @@ export function validateEnvironment(
   values: Record<string, unknown>,
 ): Record<string, unknown> {
   const selected = resolveLlmProvider(values);
-  const result = environmentSchema.safeParse({ ...values, LLM_BASE_URL: selected.baseURL });
+  const result = environmentSchema.safeParse({
+    ...values,
+    LLM_BASE_URL: selected.baseURL,
+  });
 
   if (!result.success) {
     const problems = result.error.issues
@@ -143,5 +146,9 @@ export function validateEnvironment(
     throw new Error(`Invalid environment configuration: ${problems}`);
   }
 
-  return { ...result.data, LLM_PROVIDER: selected.provider, LLM_BASE_URL: selected.baseURL };
+  return {
+    ...result.data,
+    LLM_PROVIDER: selected.provider,
+    LLM_BASE_URL: selected.baseURL,
+  };
 }

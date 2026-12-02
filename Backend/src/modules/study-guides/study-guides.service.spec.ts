@@ -27,24 +27,20 @@ describe('StudyGuidesService', () => {
   beforeEach(() => {
     repository = {
       findManyByMaterial: vi.fn(),
-      findOwnedById: vi
-        .fn()
-        .mockResolvedValue({
-          id: 'guide',
-          storageKey: 'content.md',
-          displayName: 'Guide',
-        }),
+      findOwnedById: vi.fn().mockResolvedValue({
+        id: 'guide',
+        storageKey: 'content.md',
+        displayName: 'Guide',
+      }),
       create: vi.fn().mockResolvedValue({ id: 'guide' }),
       rename: vi.fn(),
       delete: vi.fn(),
     };
     materials = {
-      findOwnedById: vi
-        .fn()
-        .mockResolvedValue({
-          displayName: 'Material',
-          processingStatus: 'READY',
-        }),
+      findOwnedById: vi.fn().mockResolvedValue({
+        displayName: 'Material',
+        processingStatus: 'READY',
+      }),
     };
     storage = {
       put: vi.fn(),

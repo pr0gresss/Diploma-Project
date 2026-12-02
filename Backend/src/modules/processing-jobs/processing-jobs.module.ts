@@ -5,7 +5,11 @@ import { ProcessingJobsController } from './processing-jobs.controller.js';
 import { ExtractionWorker } from './extraction.worker.js';
 
 @Module({
-  providers: [ProcessingJobsRepository, ProcessingJobsService, ExtractionWorker],
+  providers: [
+    ProcessingJobsRepository,
+    ProcessingJobsService,
+    ExtractionWorker,
+  ],
   controllers: [ProcessingJobsController],
   exports: [ProcessingJobsRepository, ProcessingJobsService],
 })

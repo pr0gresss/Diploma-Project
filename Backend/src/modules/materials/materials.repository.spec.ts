@@ -8,13 +8,11 @@ describe('Material deletion coordination', () => {
       $queryRaw: vi.fn().mockResolvedValue([{ id: 'material' }]),
       processingJob: { count: vi.fn().mockResolvedValue(running) },
       material: {
-        findUniqueOrThrow: vi
-          .fn()
-          .mockResolvedValue({
-            storageKey: 'original',
-            extractedTextKey: 'text',
-            studyGuides: [{ storageKey: 'guide' }],
-          }),
+        findUniqueOrThrow: vi.fn().mockResolvedValue({
+          storageKey: 'original',
+          extractedTextKey: 'text',
+          studyGuides: [{ storageKey: 'guide' }],
+        }),
         delete: vi.fn(),
       },
     };

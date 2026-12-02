@@ -72,7 +72,10 @@ export class CompletionsService {
       const timeout = this.config.get<number>('LLM_TIMEOUT_MS', 45000);
       const response = await this.createClient({
         apiKey: this.config.getOrThrow<string>('LLM_API_KEY'),
-        baseURL: resolveLlmProvider({ LLM_PROVIDER: this.config.get('LLM_PROVIDER'), LLM_BASE_URL: this.config.get('LLM_BASE_URL') }).baseURL,
+        baseURL: resolveLlmProvider({
+          LLM_PROVIDER: this.config.get('LLM_PROVIDER'),
+          LLM_BASE_URL: this.config.get('LLM_BASE_URL'),
+        }).baseURL,
         timeout,
       }).chat.completions.create(
         {

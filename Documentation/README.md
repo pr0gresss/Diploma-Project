@@ -15,6 +15,7 @@ For startup commands, begin with the [backend README](../Backend/README.md).
 | [Frontend](Frontend/README.md) | Angular structure, development server, and build commands |
 | [Adaptive UI](AdaptiveUI/README.md) | Responsive layouts, design conventions, accessibility and verification |
 | [Deployment](Deployment/README.md) | Docker stack setup, operations, and deployment limitations |
+| [CI/CD](CI-CD/README.md) | GitHub Actions checks, tests, builds, artifacts, and environments |
 
 The [project overview](PROJECT.md) includes local development and database initialization
 instructions. The [backend service review](Backend/SERVICE_REVIEW.md) records the

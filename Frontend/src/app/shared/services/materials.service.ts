@@ -18,7 +18,11 @@ export class MaterialsService {
     return this.repository.listMaterials(workspaceId, params);
   }
 
-  uploadMaterial(workspaceId: string, file: File, displayName?: string): Observable<MaterialDetails> {
+  uploadMaterial(
+    workspaceId: string,
+    file: File,
+    displayName?: string,
+  ): Observable<MaterialDetails> {
     return this.repository.uploadMaterial(workspaceId, file, displayName);
   }
 

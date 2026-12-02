@@ -24,10 +24,7 @@ export class StudyGuidesRepository {
     });
   }
 
-  createStudyGuide(
-    materialId: string,
-    request: CreateStudyGuideRequest,
-  ): Observable<StudyGuide> {
+  createStudyGuide(materialId: string, request: CreateStudyGuideRequest): Observable<StudyGuide> {
     return this.http.post<StudyGuide>(
       `${this.baseUrl}/materials/${materialId}/study-guides`,
       request,
@@ -42,10 +39,7 @@ export class StudyGuidesRepository {
     guideId: string,
     request: UpdateStudyGuideContentRequest,
   ): Observable<StudyGuide> {
-    return this.http.patch<StudyGuide>(
-      `${this.baseUrl}/study-guides/${guideId}/content`,
-      request,
-    );
+    return this.http.patch<StudyGuide>(`${this.baseUrl}/study-guides/${guideId}/content`, request);
   }
 
   renameStudyGuide(guideId: string, displayName: string): Observable<StudyGuide> {

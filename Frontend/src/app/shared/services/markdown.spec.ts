@@ -70,10 +70,7 @@ describe('study guide Markdown parsing', () => {
       ),
     );
 
-    expect(note.sections.map((section) => section.title)).toEqual([
-      'Cell structure',
-      'Key parts',
-    ]);
+    expect(note.sections.map((section) => section.title)).toEqual(['Cell structure', 'Key parts']);
     expect(note.sections[0]?.paragraphs).toEqual(['Cells work together.']);
     expect(note.sections[1]?.paragraphs).toEqual([
       'Every part has a role.',
@@ -84,9 +81,7 @@ describe('study guide Markdown parsing', () => {
       label: 'MAKE IT STICK',
       text: 'Everything has a job.',
     });
-    expect(note.sections[1]?.terms).toEqual([
-      { term: 'Nucleus', description: 'Control centre.' },
-    ]);
+    expect(note.sections[1]?.terms).toEqual([{ term: 'Nucleus', description: 'Control centre.' }]);
     expect(note.sections[1]?.checklist).toEqual([
       { text: 'Read the diagram', checked: true },
       { text: 'Draw the labels', checked: false },
@@ -122,9 +117,7 @@ describe('study guide Markdown parsing', () => {
       { text: 'Read chapter', checked: true },
       { text: 'Answer questions', checked: false },
     ]);
-    expect(parsed.sections[1]?.terms).toEqual([
-      { term: 'Nucleus', description: 'Stores DNA.' },
-    ]);
+    expect(parsed.sections[1]?.terms).toEqual([{ term: 'Nucleus', description: 'Stores DNA.' }]);
   });
 });
 

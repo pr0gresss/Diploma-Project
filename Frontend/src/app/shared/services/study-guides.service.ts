@@ -19,10 +19,7 @@ export class StudyGuidesService {
     return this.repository.listStudyGuides(materialId, params);
   }
 
-  createStudyGuide(
-    materialId: string,
-    request: CreateStudyGuideRequest,
-  ): Observable<StudyGuide> {
+  createStudyGuide(materialId: string, request: CreateStudyGuideRequest): Observable<StudyGuide> {
     return this.repository.createStudyGuide(materialId, request);
   }
 

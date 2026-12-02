@@ -105,8 +105,14 @@ export function renderInlineMarkdown(value: string): string {
       return url ? `<a href="${escapeHtml(url)}">${label}</a>` : label;
     });
 
-  html = html.replace(/\u0001(\d+)\u0001/g, (_match, index: string) => escapes[Number(index)] ?? '');
-  html = html.replace(/\u0000(\d+)\u0000/g, (_match, index: string) => codeSpans[Number(index)] ?? '');
+  html = html.replace(
+    /\u0001(\d+)\u0001/g,
+    (_match, index: string) => escapes[Number(index)] ?? '',
+  );
+  html = html.replace(
+    /\u0000(\d+)\u0000/g,
+    (_match, index: string) => codeSpans[Number(index)] ?? '',
+  );
   return html;
 }
 
