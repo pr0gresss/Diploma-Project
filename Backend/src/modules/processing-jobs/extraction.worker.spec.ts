@@ -26,7 +26,10 @@ describe('Extraction polling and recovery', () => {
     expect(jobs.recoverStaleJobs).not.toHaveBeenCalled();
   });
   it('recovers interrupted generation even when Tika is not configured', async () => {
-    const { jobs, worker } = setup();
+    const { jobs, worker } = setup({
+      PROCESSING_WORKER_ENABLED: 'true',
+      TIKA_URL: '',
+    });
     await worker.runOnce();
     await worker.runOnce();
     expect(jobs.recoverStaleJobs).toHaveBeenCalledTimes(1);
