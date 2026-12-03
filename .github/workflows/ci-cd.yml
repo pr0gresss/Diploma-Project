@@ -168,6 +168,11 @@ jobs:
         run: |
           npm run test:e2e:ci
           npm run test:ai-settings
+      - name: Check isolated Heroku configuration
+        if: matrix.dir == 'Backend'
+        run: |
+          node --test ../CI/heroku/*.test.mjs
+          node scripts/heroku-migration-smoke.mjs
       - name: Test summary
         if: always()
         run: |
@@ -254,6 +259,15 @@ jobs:
           - image: frontend-web
             file: CI/frontend.Dockerfile
             target: runtime
+          - image: heroku-backend-web
+            file: CI/heroku/backend.Dockerfile
+            target: runtime
+          - image: heroku-backend-migrate
+            file: CI/heroku/backend.Dockerfile
+            target: migrate
+          - image: heroku-tika
+            file: CI/heroku/tika.Dockerfile
+            target: runtime
     steps:
       - uses: actions/checkout@v4
       - uses: docker/setup-buildx-action@v3
@@ -264,6 +278,10 @@ jobs:
           target: ${{ matrix.target }}
           platforms: linux/amd64
           push: false
+          load: ${{ matrix.image == 'heroku-tika' }}
           tags: diploma/${{ matrix.image }}:${{ github.sha }}
           cache-from: type=gha,scope=${{ matrix.image }}
           cache-to: type=gha,mode=max,scope=${{ matrix.image }}
+      - name: Verify Tika container startup and authentication
+        if: matrix.image == 'heroku-tika'
+        run: node CI/heroku/tika-container-smoke.mjs diploma/${{ matrix.image }}:${{ github.sha }}

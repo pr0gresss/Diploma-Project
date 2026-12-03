@@ -44,6 +44,12 @@ const environmentSchema = z
       );
     }, 'TIKA_URL must be an HTTP(S) service origin without credentials'),
     TIKA_TIMEOUT_MS: z.coerce.number().int().min(1).max(300000).default(60000),
+    TIKA_API_TOKEN: optionalText.pipe(
+      z
+        .string()
+        .regex(/^[A-Za-z0-9_-]{32,256}$/)
+        .optional(),
+    ),
     PROCESSING_WORKER_ENABLED: z.enum(['true', 'false']).default('true'),
     STORAGE_DRIVER: z.enum(['local', 's3']).default('local'),
     S3_BUCKET: optionalText,
@@ -69,6 +75,16 @@ const environmentSchema = z
       .default(8192),
   })
   .superRefine((environment, context) => {
+    if (
+      environment.TIKA_API_TOKEN &&
+      !environment.TIKA_URL?.startsWith('https://')
+    ) {
+      context.addIssue({
+        code: 'custom',
+        path: ['TIKA_URL'],
+        message: 'TIKA_API_TOKEN requires an HTTPS Tika origin',
+      });
+    }
     if (environment.STORAGE_DRIVER === 's3') {
       for (const key of [
         'S3_BUCKET',

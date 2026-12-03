@@ -72,11 +72,13 @@ export class ExtractionWorker
       const original = await this.storage.get(job.material.storageKey);
       if (this.stopping) throw new Error('Worker stopped');
       this.controller = new AbortController();
+      const token = this.config.get<string>('TIKA_API_TOKEN');
       const response = await fetch(`${base.replace(/\/+$/, '')}/tika`, {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/octet-stream',
           Accept: 'text/plain',
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
         },
         body: new Uint8Array(original),
         redirect: 'error',

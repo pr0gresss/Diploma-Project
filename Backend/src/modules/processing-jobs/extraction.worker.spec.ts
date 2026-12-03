@@ -4,6 +4,45 @@ import { ProcessingJobsService } from './processing-jobs.service.js';
 import type { ObjectStorage } from '../../infrastructure/storage/object-storage.interface.js';
 
 describe('Extraction polling and recovery', () => {
+  it.each([undefined, 'test-shared-token'])(
+    'uses optional Tika authentication (%s)',
+    async (token) => {
+      const request = vi.fn().mockResolvedValue(new Response('extracted text'));
+      vi.stubGlobal('fetch', request);
+      const jobs = {
+        recoverStaleJobs: vi.fn().mockResolvedValue(0),
+        claimNextJob: vi
+          .fn()
+          .mockResolvedValue({ id: 'job', material: { storageKey: 'file' } }),
+        completeExtraction: vi.fn(),
+        failExtraction: vi.fn(),
+      };
+      try {
+        const worker = new ExtractionWorker(
+          new ConfigService({
+            PROCESSING_WORKER_ENABLED: 'true',
+            TIKA_URL: 'https://tika.example.com',
+            TIKA_API_TOKEN: token,
+          }),
+          jobs as unknown as ProcessingJobsService,
+          {
+            get: vi.fn().mockResolvedValue(Buffer.from('document')),
+          } as unknown as ObjectStorage,
+        );
+        await worker.runOnce();
+        const headers = request.mock.calls[0][1].headers;
+        expect(headers.Authorization).toBe(
+          token ? `Bearer ${token}` : undefined,
+        );
+        expect(jobs.completeExtraction).toHaveBeenCalledWith(
+          'job',
+          'extracted text',
+        );
+      } finally {
+        vi.unstubAllGlobals();
+      }
+    },
+  );
   function setup(values: Record<string, unknown> = {}) {
     const jobs = {
       recoverStaleJobs: vi.fn().mockResolvedValue(0),
