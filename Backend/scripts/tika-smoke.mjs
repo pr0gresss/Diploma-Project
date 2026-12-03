@@ -93,7 +93,6 @@ if (useR2)
 else process.env.STORAGE_DRIVER = 'local';
 const storageRoot = `.storage/tika-smoke-${randomUUID()}`;
 if (!useR2) process.env.STORAGE_ROOT = storageRoot;
-process.env.OPENAI_OAUTH_ENABLED = 'false';
 const { AppModule } = await import('../dist/app.module.js');
 const app = await NestFactory.createApplicationContext(AppModule, {
   logger: false,

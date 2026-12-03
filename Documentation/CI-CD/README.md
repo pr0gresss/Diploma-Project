@@ -57,3 +57,7 @@ For branch protection, require both `checks`, `test`, `build` matrix entries and
 the three `images` entries shown by the first workflow run. Path-filtered workflows
 can remain pending on unrelated docs-only PRs if configured as required checks;
 remove the event path filters if every PR must produce these statuses.
+
+## Current AI checks
+
+The backend E2E stage also runs npm run test:ai-settings against a disposable PostgreSQL database with mocked OpenAI calls. Encryption and text-catalog tests need no real provider credentials. The initial validation numbers above are historical; run the documented package scripts for the current result. Deployment remains excluded.

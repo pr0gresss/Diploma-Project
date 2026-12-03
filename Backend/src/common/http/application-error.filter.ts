@@ -34,6 +34,9 @@ export class ApplicationErrorFilter implements ExceptionFilter<ApplicationError>
     if (statusCode >= 500) {
       this.logger.error('Application operation failed', {
         errorCode: error.code,
+        ...(error.code === 'ai_unavailable'
+          ? { reason: error.details?.reason ?? 'unavailable' }
+          : {}),
       });
     }
     const response = host.switchToHttp().getResponse();
@@ -51,6 +54,9 @@ export class ApplicationErrorFilter implements ExceptionFilter<ApplicationError>
         message:
           statusCode >= 500 ? 'Service temporarily unavailable' : error.message,
         errorCode: error.code,
+        ...(error.code === 'ai_unavailable'
+          ? { details: { reason: error.details?.reason ?? 'unavailable' } }
+          : {}),
         // Storage keys, database metadata and original causes must stay private.
         ...(statusCode < 500 &&
         error.code === 'validation_error' &&

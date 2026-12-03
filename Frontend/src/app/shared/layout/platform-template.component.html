@@ -10,6 +10,7 @@
     (tabSelect)="state.setTab($event)"
     (createWorkspace)="state.createWorkspace($event)"
     (menuClose)="state.closeMenu()"
+    (settingsOpen)="state.openSettings()"
   />
 
   @if (state.mobileMenuOpen()) {
@@ -35,10 +36,15 @@
       (menuToggle)="state.toggleMenu()"
       (workspaceSelect)="openWorkspace($event)"
       (signOut)="signOut()"
+      (settingsOpen)="state.openSettings()"
     />
 
     <div class="platform-content">
       <router-outlet />
     </div>
   </div>
+
+  @if (state.settingsOpen()) {
+    <app-settings-dialog (cancel)="state.closeSettings()" (saved)="state.closeSettings()" />
+  }
 </div>

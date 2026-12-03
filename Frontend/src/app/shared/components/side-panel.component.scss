@@ -154,6 +154,40 @@ button {
   font-size: 12px;
 }
 
+.sidebar-footer {
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px solid var(--border-alt);
+}
+
+.side-settings {
+  transition:
+    background-color 180ms ease,
+    color 180ms ease;
+}
+
+.side-settings:hover {
+  background: var(--surface-soft);
+  color: var(--brand);
+}
+
+.side-settings:active {
+  background: var(--brand-soft);
+  color: var(--brand);
+}
+
+.settings-icon {
+  transition: transform 180ms ease;
+}
+
+.side-settings:hover .settings-icon {
+  transform: translateX(3px);
+}
+
+.side-settings:active .settings-icon {
+  transform: translateX(1px);
+}
+
 .bottom-nav {
   display: none;
 }

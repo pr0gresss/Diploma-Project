@@ -1,0 +1,194 @@
+:host {
+  display: block;
+}
+
+.editor-card {
+  min-height: 720px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-raised);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.toolbar {
+  position: relative;
+  height: 52px;
+  flex: 0 0 52px;
+  padding: 0 18px;
+  background: var(--surface-card);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.format-select {
+  position: relative;
+}
+.format-trigger {
+  border: 0;
+  background: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+}
+.down {
+  transform: rotate(90deg);
+}
+.format-menu {
+  position: absolute;
+  top: 32px;
+  z-index: 5;
+  padding: 5px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-raised);
+  display: grid;
+}
+.format-menu button {
+  border: 0;
+  background: none;
+  padding: 7px 9px;
+  font-size: 11px;
+}
+.toolbar-separator {
+  width: 1px;
+  height: 22px;
+  background: var(--border);
+}
+.tool {
+  width: 26px;
+  height: 30px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  display: grid;
+  place-items: center;
+}
+.tool[aria-pressed='true'] {
+  background: var(--brand-soft);
+}
+.note-body {
+  flex: 1;
+  padding: 24px 33px 18px;
+  outline: none;
+}
+.note-section {
+  margin-top: 34px;
+  scroll-margin-top: 92px;
+  outline: none;
+}
+.section-heading {
+  margin: 0 0 8px;
+  font-size: 19px;
+  font-weight: 600;
+}
+.body-copy {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--muted-strong);
+}
+.key-idea {
+  display: flex;
+  gap: 12px;
+  margin-top: 18px;
+  padding: 12px 13px;
+  border-radius: 8px;
+  background: var(--brand-soft);
+}
+.key-idea .idea-label {
+  font-size: 9px;
+  font-weight: 600;
+  color: var(--brand);
+}
+.key-idea p {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--brand-ink);
+}
+.terms {
+  margin: 8px 0 0;
+}
+.term-row {
+  display: grid;
+  grid-template-columns: 153px 1fr;
+  align-items: center;
+  min-height: 52px;
+  padding: 0 12px;
+  border-radius: 6px;
+  font-size: 12px;
+}
+.term-row:nth-child(odd) {
+  background: var(--brand-wash);
+}
+.term-row dt {
+  font-weight: 600;
+}
+.term-row dd {
+  margin: 0;
+  color: var(--muted-strong);
+}
+.checklist {
+  margin: 8px 0;
+  padding: 0;
+  list-style: none;
+}
+.checklist label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+  color: var(--muted-strong);
+}
+.checklist input {
+  appearance: none;
+  width: 15px;
+  height: 15px;
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+}
+.checklist input:checked {
+  background: var(--brand);
+  border-color: var(--brand);
+}
+
+@media (max-width: 600px) {
+  .editor-card {
+    min-height: 820px;
+  }
+  .toolbar {
+    gap: 4px;
+    padding: 0 11px;
+    overflow-x: auto;
+  }
+  .format-trigger {
+    min-height: 44px;
+    padding: 0 8px;
+  }
+  .format-menu {
+    max-height: 60vh;
+    overflow-y: auto;
+  }
+  .tool {
+    width: 44px;
+    height: 44px;
+    flex: 0 0 44px;
+  }
+  .note-body {
+    padding: 24px 19px;
+  }
+  .section-heading {
+    font-size: 17px;
+  }
+  .body-copy,
+  .key-idea p {
+    font-size: 12px;
+  }
+  .term-row {
+    grid-template-columns: 1fr;
+    min-height: 66px;
+    padding: 7px 12px;
+  }
+}

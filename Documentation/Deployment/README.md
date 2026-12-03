@@ -6,8 +6,8 @@ Docker Engine / Docker Desktop with Docker Compose v2 is required.
 
 ## Start
 
-For the integrated Codex gateway, follow the [WSL/Docker startup guide](CODEX_DOCKER.md)
-first to configure its client key, complete device login and select a model.
+For per-user OpenAI keys, follow the [Docker startup guide](OPENAI_DOCKER.md)
+and [AI configuration](../Backend/AI/LLM_CONFIGURATION.md).
 
 From the repository root:
 

@@ -48,3 +48,7 @@ Question types include single choice, dropdown, multi select, and mixed types.
 The backend supports one source material per quiz. Selecting several documents
 therefore creates separate quizzes sequentially. If a request fails, completed
 quizzes are retained and Retry remaining skips those successful documents.
+
+## AI settings
+
+The sidebar/account menu opens an AI settings modal that loads saved backend settings and automatically fetches available text models. See [AI settings and models](AI_SETTINGS.md).

@@ -165,7 +165,9 @@ jobs:
         run: npm run test:ci
       - name: Backend E2E tests
         if: matrix.dir == 'Backend' && (success() || failure())
-        run: npm run test:e2e:ci
+        run: |
+          npm run test:e2e:ci
+          npm run test:ai-settings
       - name: Test summary
         if: always()
         run: |

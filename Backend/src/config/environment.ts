@@ -1,4 +1,4 @@
-import { resolveLlmProvider } from './llm-provider.js';
+import { parseKeyring } from '../infrastructure/ai/api-key-cipher.js';
 import { z } from 'zod';
 
 // Compose supplies empty strings for unset optional variables.
@@ -52,22 +52,8 @@ const environmentSchema = z
     AWS_ACCESS_KEY_ID: optionalText,
     AWS_SECRET_ACCESS_KEY: optionalText,
     AWS_SESSION_TOKEN: optionalText,
-    LLM_BASE_URL: z
-      .string()
-      .url()
-      .default('https://api.openai.com/v1')
-      .refine((value) => {
-        const url = new URL(value);
-        return (
-          ['http:', 'https:'].includes(url.protocol) &&
-          !url.username &&
-          !url.password &&
-          !url.search &&
-          !url.hash
-        );
-      }, 'Use an HTTP(S) API base URL without credentials, query or fragment'),
-    LLM_MODEL: optionalText,
-    LLM_API_KEY: optionalText,
+    AI_KEYRING: optionalText,
+    AI_ACTIVE_KEY_ID: optionalText,
     LLM_TIMEOUT_MS: z.coerce.number().int().min(1).max(300000).default(45000),
     LLM_MAX_CONTEXT_CHARS: z.coerce
       .number()
@@ -133,11 +119,7 @@ export type Environment = z.infer<typeof environmentSchema>;
 export function validateEnvironment(
   values: Record<string, unknown>,
 ): Record<string, unknown> {
-  const selected = resolveLlmProvider(values);
-  const result = environmentSchema.safeParse({
-    ...values,
-    LLM_BASE_URL: selected.baseURL,
-  });
+  const result = environmentSchema.safeParse(values);
 
   if (!result.success) {
     const problems = result.error.issues
@@ -146,9 +128,14 @@ export function validateEnvironment(
     throw new Error(`Invalid environment configuration: ${problems}`);
   }
 
-  return {
-    ...result.data,
-    LLM_PROVIDER: selected.provider,
-    LLM_BASE_URL: selected.baseURL,
-  };
+  try {
+    const keys = parseKeyring(result.data.AI_KEYRING);
+    if (result.data.AI_KEYRING || result.data.AI_ACTIVE_KEY_ID) {
+      if (!result.data.AI_ACTIVE_KEY_ID || !keys[result.data.AI_ACTIVE_KEY_ID])
+        throw new Error();
+    }
+  } catch {
+    throw new Error('Invalid environment configuration: AI encryption keyring');
+  }
+  return result.data;
 }

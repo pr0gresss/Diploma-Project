@@ -31,7 +31,7 @@ export class QuizGenerationService {
     materialId: string,
     input: GenerateQuizInput,
   ): Promise<QuizSummary> {
-    this.completions.assertAllowed(userId);
+    await this.completions.assertAllowed(userId);
     const parsed = generateQuizSchema.safeParse(input);
     if (!parsed.success)
       throw new ValidationError('Invalid generation options');

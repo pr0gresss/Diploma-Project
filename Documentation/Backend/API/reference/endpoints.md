@@ -7,6 +7,12 @@ Generated from controller decorators. Do not edit manually; run `npm run docs:ge
 | Method | Path | Operation | Authentication |
 | --- | --- | --- | --- |
 | GET | `/` | `getRootGreeting` | Bearer JWT |
+| GET | `/me/ai-settings` | `getAiSettings` | Bearer JWT |
+| DELETE | `/me/ai-settings` | `removeAiSettings` | Bearer JWT |
+| PUT | `/me/ai-settings` | `saveAiSettings` | Bearer JWT |
+| GET | `/me/ai-settings/models` | `listAiModels` | Bearer JWT |
+| POST | `/me/ai-settings/models` | `listAiModelsForKey` | Bearer JWT |
+| POST | `/me/ai-settings/test` | `testAiSettings` | Bearer JWT |
 | GET | `/me` | `getMyProfile` | Bearer JWT |
 | POST | `/auth/register` | `registerAccount` | Public |
 | POST | `/auth/sign-in` | `signIn` | Public |
@@ -23,6 +29,7 @@ Generated from controller decorators. Do not edit manually; run `npm run docs:ge
 | DELETE | `/materials/{materialId}` | `deleteMaterial` | Bearer JWT |
 | GET | `/materials/{materialId}/text` | `getMaterialText` | Bearer JWT |
 | POST | `/materials/{materialId}/extraction/retry` | `retryExtraction` | Bearer JWT |
+| POST | `/materials/{materialId}/study-guides/generate` | `generateStudyGuide` | Bearer JWT |
 | GET | `/materials/{materialId}/study-guides` | `listStudyGuides` | Bearer JWT |
 | POST | `/materials/{materialId}/study-guides` | `createStudyGuide` | Bearer JWT |
 | GET | `/study-guides/{guideId}` | `getStudyGuide` | Bearer JWT |
@@ -98,6 +105,478 @@ Content-Type: `application/json`.
 {
   "statusCode": 500,
   "message": "Internal server error"
+}
+```
+
+## GET /me/ai-settings
+
+**Read masked OpenAI settings**
+
+Read masked OpenAI settings
+
+Operation ID: `getAiSettings`.
+
+### Parameters
+
+| Location | Name | Required | Type |
+| --- | --- | --- | --- |
+| header | `Authorization` | yes | `Bearer <accessToken>` |
+
+### Sample request
+
+Use `BASE_URL=http://localhost:3000` and a real access token. UUIDs below are illustrative; replace them with IDs returned by the API.
+
+```sh
+curl -i -X GET "$BASE_URL/me/ai-settings" -H "Authorization: Bearer $TOKEN"
+```
+
+### Responses
+
+#### 200 — Operation succeeded.
+
+Content-Type: `application/json`.
+
+```json
+{
+  "configured": false,
+  "keyLast4": null,
+  "model": null,
+  "updatedAt": null
+}
+```
+
+#### 400 — Invalid request parameters or body.
+
+Content-Type: `application/json`.
+
+```json
+{
+  "statusCode": 400,
+  "message": "Request validation failed",
+  "errorCode": "validation_error"
+}
+```
+
+#### 401 — Missing or invalid credentials.
+
+Content-Type: `application/json`.
+
+```json
+{
+  "statusCode": 401,
+  "message": "Unauthorized",
+  "errorCode": "missing_credentials"
+}
+```
+
+#### 500 — Unexpected server failure.
+
+Content-Type: `application/json`.
+
+```json
+{
+  "statusCode": 500,
+  "message": "Internal server error"
+}
+```
+
+## DELETE /me/ai-settings
+
+**Remove the saved OpenAI key without revoking it at OpenAI**
+
+Remove the saved OpenAI key without revoking it at OpenAI
+
+Operation ID: `removeAiSettings`.
+
+### Parameters
+
+| Location | Name | Required | Type |
+| --- | --- | --- | --- |
+| header | `Authorization` | yes | `Bearer <accessToken>` |
+
+### Sample request
+
+Use `BASE_URL=http://localhost:3000` and a real access token. UUIDs below are illustrative; replace them with IDs returned by the API.
+
+```sh
+curl -i -X DELETE "$BASE_URL/me/ai-settings" -H "Authorization: Bearer $TOKEN"
+```
+
+### Responses
+
+#### 204 — Deleted successfully; no response body.
+
+No response body.
+
+#### 400 — Invalid request parameters or body.
+
+Content-Type: `application/json`.
+
+```json
+{
+  "statusCode": 400,
+  "message": "Request validation failed",
+  "errorCode": "validation_error"
+}
+```
+
+#### 401 — Missing or invalid credentials.
+
+Content-Type: `application/json`.
+
+```json
+{
+  "statusCode": 401,
+  "message": "Unauthorized",
+  "errorCode": "missing_credentials"
+}
+```
+
+#### 500 — Unexpected server failure.
+
+Content-Type: `application/json`.
+
+```json
+{
+  "statusCode": 500,
+  "message": "Internal server error"
+}
+```
+
+## PUT /me/ai-settings
+
+**Save an encrypted per-user OpenAI API key and model**
+
+Save an encrypted per-user OpenAI API key and model
+
+Operation ID: `saveAiSettings`.
+
+### Parameters
+
+| Location | Name | Required | Type |
+| --- | --- | --- | --- |
+| header | `Authorization` | yes | `Bearer <accessToken>` |
+
+### Sample request
+
+Use `BASE_URL=http://localhost:3000` and a real access token. UUIDs below are illustrative; replace them with IDs returned by the API.
+
+```sh
+curl -i -X PUT "$BASE_URL/me/ai-settings" -H "Authorization: Bearer $TOKEN"
+```
+
+### Responses
+
+#### 200 — Operation succeeded.
+
+Content-Type: `application/json`.
+
+```json
+{
+  "configured": false,
+  "keyLast4": null,
+  "model": null,
+  "updatedAt": null
+}
+```
+
+#### 400 — Invalid request parameters or body.
+
+Content-Type: `application/json`.
+
+```json
+{
+  "statusCode": 400,
+  "message": "Request validation failed",
+  "errorCode": "validation_error"
+}
+```
+
+#### 401 — Missing or invalid credentials.
+
+Content-Type: `application/json`.
+
+```json
+{
+  "statusCode": 401,
+  "message": "Unauthorized",
+  "errorCode": "missing_credentials"
+}
+```
+
+#### 500 — Unexpected server failure.
+
+Content-Type: `application/json`.
+
+```json
+{
+  "statusCode": 500,
+  "message": "Internal server error"
+}
+```
+
+#### 503 — Private object storage or the AI provider is unavailable or not configured.
+
+Content-Type: `application/json`.
+
+```json
+{
+  "statusCode": 503,
+  "message": "Service temporarily unavailable",
+  "errorCode": "storage_error"
+}
+```
+
+## GET /me/ai-settings/models
+
+**List text models available to the saved OpenAI key**
+
+List text models available to the saved OpenAI key
+
+Operation ID: `listAiModels`.
+
+### Parameters
+
+| Location | Name | Required | Type |
+| --- | --- | --- | --- |
+| header | `Authorization` | yes | `Bearer <accessToken>` |
+
+### Sample request
+
+Use `BASE_URL=http://localhost:3000` and a real access token. UUIDs below are illustrative; replace them with IDs returned by the API.
+
+```sh
+curl -i -X GET "$BASE_URL/me/ai-settings/models" -H "Authorization: Bearer $TOKEN"
+```
+
+### Responses
+
+#### 200 — Operation succeeded.
+
+Content-Type: `application/json`.
+
+```json
+{
+  "models": [
+    "gpt-6.2-astra",
+    "gpt-6.1-terra",
+    "gpt-6-luna",
+    "gpt-4.1-mini"
+  ]
+}
+```
+
+#### 400 — Invalid request parameters or body.
+
+Content-Type: `application/json`.
+
+```json
+{
+  "statusCode": 400,
+  "message": "Request validation failed",
+  "errorCode": "validation_error"
+}
+```
+
+#### 401 — Missing or invalid credentials.
+
+Content-Type: `application/json`.
+
+```json
+{
+  "statusCode": 401,
+  "message": "Unauthorized",
+  "errorCode": "missing_credentials"
+}
+```
+
+#### 500 — Unexpected server failure.
+
+Content-Type: `application/json`.
+
+```json
+{
+  "statusCode": 500,
+  "message": "Internal server error"
+}
+```
+
+#### 503 — Private object storage or the AI provider is unavailable or not configured.
+
+Content-Type: `application/json`.
+
+```json
+{
+  "statusCode": 503,
+  "message": "Service temporarily unavailable",
+  "errorCode": "storage_error"
+}
+```
+
+## POST /me/ai-settings/models
+
+**List text models available to an unsaved OpenAI key**
+
+List text models available to an unsaved OpenAI key
+
+Operation ID: `listAiModelsForKey`.
+
+### Parameters
+
+| Location | Name | Required | Type |
+| --- | --- | --- | --- |
+| header | `Authorization` | yes | `Bearer <accessToken>` |
+
+### Sample request
+
+Use `BASE_URL=http://localhost:3000` and a real access token. UUIDs below are illustrative; replace them with IDs returned by the API.
+
+```sh
+curl -i -X POST "$BASE_URL/me/ai-settings/models" -H "Authorization: Bearer $TOKEN"
+```
+
+### Responses
+
+#### 200 — Operation succeeded.
+
+Content-Type: `application/json`.
+
+```json
+{
+  "models": [
+    "gpt-6.2-astra",
+    "gpt-6.1-terra",
+    "gpt-6-luna",
+    "gpt-4.1-mini"
+  ]
+}
+```
+
+#### 400 — Invalid request parameters or body.
+
+Content-Type: `application/json`.
+
+```json
+{
+  "statusCode": 400,
+  "message": "Request validation failed",
+  "errorCode": "validation_error"
+}
+```
+
+#### 401 — Missing or invalid credentials.
+
+Content-Type: `application/json`.
+
+```json
+{
+  "statusCode": 401,
+  "message": "Unauthorized",
+  "errorCode": "missing_credentials"
+}
+```
+
+#### 500 — Unexpected server failure.
+
+Content-Type: `application/json`.
+
+```json
+{
+  "statusCode": 500,
+  "message": "Internal server error"
+}
+```
+
+#### 503 — Private object storage or the AI provider is unavailable or not configured.
+
+Content-Type: `application/json`.
+
+```json
+{
+  "statusCode": 503,
+  "message": "Service temporarily unavailable",
+  "errorCode": "storage_error"
+}
+```
+
+## POST /me/ai-settings/test
+
+**Test saved OpenAI settings with a small billable request**
+
+Test saved OpenAI settings with a small billable request
+
+Operation ID: `testAiSettings`.
+
+### Parameters
+
+| Location | Name | Required | Type |
+| --- | --- | --- | --- |
+| header | `Authorization` | yes | `Bearer <accessToken>` |
+
+### Sample request
+
+Use `BASE_URL=http://localhost:3000` and a real access token. UUIDs below are illustrative; replace them with IDs returned by the API.
+
+```sh
+curl -i -X POST "$BASE_URL/me/ai-settings/test" -H "Authorization: Bearer $TOKEN"
+```
+
+### Responses
+
+#### 200 — Operation succeeded.
+
+Content-Type: `application/json`.
+
+```json
+{
+  "success": true
+}
+```
+
+#### 400 — Invalid request parameters or body.
+
+Content-Type: `application/json`.
+
+```json
+{
+  "statusCode": 400,
+  "message": "Request validation failed",
+  "errorCode": "validation_error"
+}
+```
+
+#### 401 — Missing or invalid credentials.
+
+Content-Type: `application/json`.
+
+```json
+{
+  "statusCode": 401,
+  "message": "Unauthorized",
+  "errorCode": "missing_credentials"
+}
+```
+
+#### 500 — Unexpected server failure.
+
+Content-Type: `application/json`.
+
+```json
+{
+  "statusCode": 500,
+  "message": "Internal server error"
+}
+```
+
+#### 503 — Private object storage or the AI provider is unavailable or not configured.
+
+Content-Type: `application/json`.
+
+```json
+{
+  "statusCode": 503,
+  "message": "Service temporarily unavailable",
+  "errorCode": "storage_error"
 }
 ```
 
@@ -1646,6 +2125,124 @@ Content-Type: `application/json`.
 }
 ```
 
+## POST /materials/{materialId}/study-guides/generate
+
+**Generate Markdown study notes from an owned file’s extracted text**
+
+Synchronous generation from stored extracted text only. Requires an owned READY material and the current user’s OpenAI API key/model. Body accepts only an optional displayName. Sends source text to OpenAI using that user’s API billing; uses server input, output and timeout limits. Records a GENERATE_GUIDE job and publishes Markdown metadata/job success atomically after private storage write. No automatic retries or frontend integration.
+
+Operation ID: `generateStudyGuide`.
+
+### Parameters
+
+| Location | Name | Required | Type |
+| --- | --- | --- | --- |
+| path | `materialId` | yes | string |
+| header | `Authorization` | yes | `Bearer <accessToken>` |
+
+### Sample request
+
+Use `BASE_URL=http://localhost:3000` and a real access token. UUIDs below are illustrative; replace them with IDs returned by the API.
+
+```sh
+curl -i -X POST "$BASE_URL/materials/11111111-1111-4111-8111-111111111111/study-guides/generate" -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/json" -d '{"displayName":"Revision notes"}'
+```
+
+JSON request body:
+
+```json
+{
+  "displayName": "Revision notes"
+}
+```
+
+### Responses
+
+#### 201 — Operation succeeded.
+
+Content-Type: `application/json`.
+
+```json
+{
+  "id": "11111111-1111-4111-8111-111111111111",
+  "materialId": "33333333-3333-4333-8333-333333333333",
+  "displayName": "Transactions study guide",
+  "createdAt": "2026-11-01T10:00:00.000Z",
+  "updatedAt": "2026-11-01T10:00:00.000Z"
+}
+```
+
+#### 400 — Invalid request parameters or body.
+
+Content-Type: `application/json`.
+
+```json
+{
+  "statusCode": 400,
+  "message": "Request validation failed",
+  "errorCode": "validation_error"
+}
+```
+
+#### 401 — Missing or invalid credentials.
+
+Content-Type: `application/json`.
+
+```json
+{
+  "statusCode": 401,
+  "message": "Unauthorized",
+  "errorCode": "missing_credentials"
+}
+```
+
+#### 404 — Resource not found, including resources owned by another user.
+
+Content-Type: `application/json`.
+
+```json
+{
+  "statusCode": 404,
+  "message": "Resource not found",
+  "errorCode": "not_found"
+}
+```
+
+#### 409 — Operation conflicts with resource state, uniqueness or assessment history.
+
+Content-Type: `application/json`.
+
+```json
+{
+  "statusCode": 409,
+  "message": "Operation conflicts with resource state",
+  "errorCode": "conflict"
+}
+```
+
+#### 500 — Unexpected server failure.
+
+Content-Type: `application/json`.
+
+```json
+{
+  "statusCode": 500,
+  "message": "Internal server error"
+}
+```
+
+#### 503 — Private object storage or the AI provider is unavailable or not configured.
+
+Content-Type: `application/json`.
+
+```json
+{
+  "statusCode": 503,
+  "message": "Service temporarily unavailable",
+  "errorCode": "storage_error"
+}
+```
+
 ## GET /materials/{materialId}/study-guides
 
 **List study guides for an owned material**
@@ -2220,7 +2817,7 @@ Content-Type: `application/json`.
 
 **Generate a typed quiz using the configured OpenAI-compatible provider**
 
-Requires owned READY extracted text and configured LLM_MODEL/LLM_API_KEY. Uses the LLM_BASE_URL OpenAI-compatible Chat Completions API with JSON mode and local schema validation. LLM_TIMEOUT_MS, LLM_MAX_CONTEXT_CHARS (including instructions/schema), and LLM_MAX_OUTPUT_TOKENS bound requests. Runs synchronously; poll material jobs for status. No automatic retries, provider fallback or partial publication.
+Requires owned READY extracted text and the current user?s OpenAI API key/model saved in Settings. Uses the official OpenAI Chat Completions API with JSON mode and local schema validation. LLM_TIMEOUT_MS, LLM_MAX_CONTEXT_CHARS (including instructions/schema), and LLM_MAX_OUTPUT_TOKENS bound requests. Runs synchronously; poll material jobs for status. No automatic retries, provider fallback or partial publication.
 
 Operation ID: `generateQuiz`.
 

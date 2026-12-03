@@ -87,7 +87,7 @@ creation requires a `READY` material. Seed SQL does not populate R2/local file o
 
 Questions now accept `questionType`: `SINGLE_CHOICE` (radio), `SELECT`
 (dropdown), or `MULTI_SELECT` (checkboxes). Omitting it keeps single-choice
-behavior. Use the OAuth generation endpoint instead of supplying questions when
+behavior. Use the per-user OpenAI generation endpoint instead of supplying questions when
 you have configured the [OpenAI plan connection](../../AI/OPENAI_OAUTH.md):
 
 ```sh
@@ -96,8 +96,7 @@ curl -X POST "$BASE_URL/materials/$MATERIAL_ID/quizzes/generate" \
   -d '{"questionCount":6,"questionTypes":["SINGLE_CHOICE","SELECT","MULTI_SELECT"]}'
 ```
 
-Without OAuth setup this returns 503 `ai_unavailable`; it never falls back to a
-paid API key. The following manual creation path works without an AI provider.
+Without a saved OpenAI API key this returns 503 ai_unavailable with reason key_missing. Configure the key and text model in AI settings first.
 
 Use an owned READY material ID for this step:
 
@@ -124,8 +123,7 @@ curl -X POST "$BASE_URL/quizzes/$QUIZ_ID/attempts" \
   -d '{"answers":[{"questionId":"REPLACE_WITH_QUESTION_UUID","selectedOptionIds":["REPLACE_WITH_OPTION_UUID"]}]}'
 ```
 
-Expect **201** with grading, score and correct answers. All questions must be
-answered exactly once. For multi-select include all selected IDs; missing a
+Expect **201** with grading, score and correct answers. Unanswered questions may be omitted or submitted with empty selections; they are graded incorrect. For multi-select include all selected IDs; missing a
 correct option or adding a wrong one makes that question incorrect. Client-supplied `userId`, `scorePercent` or `isCorrect`
 fields are rejected. Each submission creates a new attempt: do not automatically
 retry a POST after an ambiguous network failure.
@@ -138,8 +136,7 @@ curl "$BASE_URL/me/progress" -H "Authorization: Bearer $TOKEN"
 curl "$BASE_URL/me/progress/overview" -H "Authorization: Bearer $TOKEN"
 ```
 
-Trying another user's resource returns **404**. Deleting a quiz, material or
-workspace with assessment history returns **409**. Expired tokens return **401**;
+Trying another user's resource returns **404**. Deleting owned resources follows the documented cascade/restriction rules; see the endpoint reference. Expired tokens return **401**;
 sign in again, because no refresh endpoint exists.
 
 See the generated [endpoint reference](../reference/endpoints.md) for schemas,

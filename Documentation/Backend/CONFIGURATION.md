@@ -32,3 +32,17 @@ For extraction variables, see [content extraction](CONTENT_EXTRACTION.md).
 For AI variables, see [provider configuration](AI/LLM_CONFIGURATION.md).
 
 [Backend reference](README.md)
+
+## OpenAI settings
+
+AI_KEYRING is a JSON mapping of key version IDs to base64-encoded random 32-byte
+encryption keys. AI_ACTIVE_KEY_ID selects the version for newly stored credentials.
+Keep both in hosting secrets; preserve old versions for existing rows and backups.
+If neither is configured, non-AI features can start, but saving/using keys fails closed.
+Malformed supplied encryption configuration prevents startup.
+
+LLM_TIMEOUT_MS (45000), LLM_MAX_CONTEXT_CHARS (60000) and
+LLM_MAX_OUTPUT_TOKENS (8192) remain server-side generation limits. API keys and
+models belong to users, not environment variables. The removed provider/base URL,
+shared-key and gateway variables have no role in the current implementation.
+See [complete setup](AI/LLM_CONFIGURATION.md).

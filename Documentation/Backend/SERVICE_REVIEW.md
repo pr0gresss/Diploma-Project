@@ -42,9 +42,7 @@ The HTML report is generated at `coverage/index.html`.
 
 ## Not implemented yet
 
-- A durable background AI worker and AI guide generation. Quiz generation now
-  supports synchronous owner-scoped OpenAI OAuth calls; live setup/consent is
-  required. Manual guide and quiz creation still accept supplied content.
+- A durable background AI generation worker. Quiz and study-note generation run synchronously with per-user OpenAI credentials; manual guide/quiz creation still accepts supplied content.
 - Durable reconciliation after ambiguous database commits or storage cleanup failures.
 - Production deployment verification and complete repository test coverage.
 

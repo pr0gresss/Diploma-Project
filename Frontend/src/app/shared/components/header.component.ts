@@ -50,6 +50,7 @@ export class HeaderComponent {
   readonly workspaceSelect = output<SidePanelWorkspace>();
   readonly searchResult = output<HeaderSearchResult>();
   readonly signOut = output<void>();
+  readonly settingsOpen = output<void>();
 
   readonly workspaceMenuOpen = signal(false);
   readonly accountMenuOpen = signal(false);
@@ -59,6 +60,8 @@ export class HeaderComponent {
   private readonly document = inject(DOCUMENT);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly desktopSearchInput =
+    viewChild<ElementRef<HTMLInputElement>>('desktopSearchInput');
   private readonly tabletSearchInput = viewChild<ElementRef<HTMLInputElement>>('tabletSearchInput');
   private readonly mobileSearchInput = viewChild<ElementRef<HTMLInputElement>>('mobileSearchInput');
 
@@ -135,18 +138,16 @@ export class HeaderComponent {
 
     this.searchToggle.emit();
 
-    const view = this.document.defaultView;
-    const width = view?.innerWidth ?? 0;
     setTimeout(() => {
-      const input =
-        width < 700
-          ? this.mobileSearchInput()?.nativeElement
-          : width < 1100
-            ? this.tabletSearchInput()?.nativeElement
-            : undefined;
+      const input = this.activeSearchInput();
       input?.focus();
       input?.select();
     }, 0);
+  }
+
+  clearSearchInput(): void {
+    this.search.clearQuery();
+    setTimeout(() => this.activeSearchInput()?.focus(), 0);
   }
 
   closeSearch(): void {
@@ -186,6 +187,11 @@ export class HeaderComponent {
     this.accountMenuOpen.set(false);
   }
 
+  requestSettings(): void {
+    this.accountMenuOpen.set(false);
+    this.settingsOpen.emit();
+  }
+
   requestLogout(): void {
     this.accountMenuOpen.set(false);
     this.logoutDialogOpen.set(true);
@@ -203,5 +209,14 @@ export class HeaderComponent {
   selectWorkspace(workspace: SidePanelWorkspace): void {
     this.workspaceSelect.emit(workspace);
     this.closeWorkspaceMenu();
+  }
+
+  private activeSearchInput(): HTMLInputElement | undefined {
+    const width = this.document.defaultView?.innerWidth ?? 0;
+    return width < 700
+      ? this.mobileSearchInput()?.nativeElement
+      : width < 1100
+        ? this.tabletSearchInput()?.nativeElement
+        : this.desktopSearchInput()?.nativeElement;
   }
 }

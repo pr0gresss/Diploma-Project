@@ -35,5 +35,9 @@ Generation controls are disabled while busy. Leaving the page cancels the fronte
 
 Results can be opened using attemptId in the query string; a result from another quiz is rejected. The client does not grade answers locally.
 
-See the [detailed draft flow](plan/quiz-completion-flow-plan.md).
+See [frontend architecture](architecture.md) and [testing](testing.md) for draft persistence and verification.
 
+
+## Configure OpenAI
+
+Open Settings from the sidebar/account menu. Saved settings load first, followed by the saved-key text catalog. Entering a new key and leaving the field fetches models without saving. Choose a model and Save; use Test connection explicitly for a small billable inference call. Cancel discards edits, and Remove deletes the stored credential. See [full flow](AI_SETTINGS.md).

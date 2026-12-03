@@ -4,9 +4,7 @@ NestJS 12 REST API with Prisma 7 and PostgreSQL, part of the AI Study Workspace 
 
 ## Structure
 
-Typed quiz generation uses a configurable OpenAI-compatible provider.
-See [`Documentation/Backend/AI/LLM_CONFIGURATION.md`](AI/LLM_CONFIGURATION.md)
-for the six `LLM_*` variables and optional external Codex-session gateway.
+Typed quiz generation calls OpenAI with the signed-in user's encrypted API key and selected text model. See [AI configuration](AI/LLM_CONFIGURATION.md) for encryption secrets, model catalogs and server limits.
 
 ```
 src/
@@ -34,7 +32,7 @@ src/
 │   └── prisma.service.ts
 └── generated/prisma/ # Prisma Client output (git-ignored)
 prisma/
-├── schema.prisma     # data model (11 tables, 4 enums)
+├── schema.prisma     # data model (13 tables, 4 enums)
 ├── migrations/       # hand-reviewed SQL migrations (init + roles/grants)
 ├── seed.sql          # deterministic test data
 prisma7.config.ts     # Prisma CLI config (schema, migrations, datasource)

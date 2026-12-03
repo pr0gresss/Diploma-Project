@@ -98,6 +98,16 @@ const page = (item: unknown) => ({
 
 /** Illustrative UUIDs, not a promise that these objects exist in seed data. */
 export const resourceExamples: Record<ResourceSchemaName, unknown> = {
+  AiSettings: {
+    configured: false,
+    keyLast4: null,
+    model: null,
+    updatedAt: null,
+  },
+  AiModels: {
+    models: ['gpt-6.2-astra', 'gpt-6.1-terra', 'gpt-6-luna', 'gpt-4.1-mini'],
+  },
+  AiTest: { success: true },
   User: user,
   AuthSession: {
     user,

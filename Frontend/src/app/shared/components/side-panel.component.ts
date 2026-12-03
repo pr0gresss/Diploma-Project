@@ -35,6 +35,7 @@ export class SidePanelComponent {
   readonly tabSelect = output<SidePanelTab>();
   readonly createWorkspace = output<string>();
   readonly menuClose = output<void>();
+  readonly settingsOpen = output<void>();
 
   openCreateDialog(): void {
     this.createDialogOpen.set(true);

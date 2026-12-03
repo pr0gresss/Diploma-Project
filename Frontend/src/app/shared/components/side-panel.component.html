@@ -79,6 +79,14 @@
     >
       <app-icon name="plus-small" [size]="17" /><span class="nav-label">New workspace</span>
     </button>
+
+    <div class="sidebar-footer">
+      <button type="button" class="side-link side-settings" (click)="settingsOpen.emit()">
+        <app-icon class="settings-icon" name="settings" [size]="20" /><span class="nav-label"
+          >Settings</span
+        >
+      </button>
+    </div>
   </aside>
 
   <nav class="bottom-nav" aria-label="Mobile navigation">

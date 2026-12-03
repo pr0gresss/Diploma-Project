@@ -150,11 +150,7 @@ disabled; currently the documentation routes themselves are public.
   production connectivity, all expiry/signature variations and infrastructure
   outages require broader integration tests. Redocly validation does not prove
   server correctness.
-- **Future integrations:** the extraction worker and browser API integration are
-  not implemented. OAuth-backed quiz generation is now synchronous and owner-
-  scoped; live consent and inference require user setup. A durable background AI
-  worker and per-user OAuth account management remain future work.
-- **Operations:** there is no application health endpoint, public deployment
-  verification, HTTP rate limiting, or CI-hosted documentation publishing yet.
+- **Generation:** quiz and study-note generation are synchronous and use per-user encrypted API keys. The extraction worker and browser API integration are implemented; a durable AI generation worker remains future work. Study-note generation currently has no frontend integration.
+- **Operations:** authentication and AI settings have HTTP rate limits. Public deployment verification and an application health endpoint remain future work; CI checks are implemented without deployment.
 - **Security:** existing dependency advisories must still be resolved before
   production release. Documentation generation does not resolve those issues.

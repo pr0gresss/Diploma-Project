@@ -59,7 +59,15 @@ try {
       .filter((method) => item[method])
       .map((method) => ({ path, method, ...item[method] })),
   );
-  assert.equal(operations.length, 39);
+  assert.equal(operations.length, 46);
+  for (const field of ['apiKey', 'ciphertext', 'nonce', 'tag']) {
+    assert.ok(!(field in document.components.schemas.AiSettings.properties));
+  }
+  assert.ok(document.paths['/me/ai-settings'].put);
+  assert.ok(document.paths['/me/ai-settings/test'].post);
+  assert.ok(document.paths['/me/ai-settings/models'].get);
+  assert.ok(document.paths['/me/ai-settings/models'].post);
+  assert.ok(document.components.schemas.AiModels);
   assert.equal(
     new Set(operations.map((operation) => operation.operationId)).size,
     operations.length,

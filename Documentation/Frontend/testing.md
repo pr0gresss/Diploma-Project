@@ -4,7 +4,7 @@ Run from Frontend:
 
 ```sh
 npm ci
-npm test -- --watch=false
+npm run test:ci
 npm run build
 ```
 
@@ -14,7 +14,7 @@ Tests cover the quiz runner's rendered question types, serialized saves, changes
 
 ## Limits and follow-up
 
-- No frontend lint command is configured; Prettier is a development dependency.
+- npm run lint uses type-aware oxlint; npm run format:check uses Prettier.
 - Browser global error listeners and the auth interceptor exist. Caught API failures are not consistently logged.
 - Some workspace-loading failures clear loading state without a user-facing error.
 - 401 redirects are centralized; 403, 404 and 500 handling is feature-dependent.
@@ -33,3 +33,7 @@ Tests cover the quiz runner's rendered question types, serialized saves, changes
 
 Documentation describes implementation; it does not turn untested behavior into a passing runtime check.
 
+
+## Settings coverage
+
+Settings tests cover automatic backend loading, transient-key model discovery on blur, text catalog options, safe masked display, replacement/model-only saves, cancel/remove/test behavior and stale-response protection. Run npm run lint, npm run format:check, npm run typecheck, npm run test:ci and npm run build. These checks use mocks and do not send real API keys to OpenAI.

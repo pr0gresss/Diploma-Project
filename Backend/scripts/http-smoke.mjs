@@ -14,9 +14,6 @@ import { CompletionsService } from '../dist/infrastructure/ai/completions.servic
 const storageRoot = `.storage/http-smoke-${randomUUID()}`;
 process.env.STORAGE_DRIVER = 'local';
 process.env.STORAGE_ROOT = storageRoot;
-process.env.OPENAI_OAUTH_ENABLED = 'false';
-process.env.LLM_MODEL = '';
-process.env.LLM_API_KEY = '';
 process.env.TIKA_URL = '';
 const { AppModule } = await import('../dist/app.module.js');
 const app = await NestFactory.create(AppModule, { logger: false });

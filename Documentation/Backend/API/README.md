@@ -10,7 +10,7 @@ Worker mutation methods remain internal.
 
 Questions support radio-button `SINGLE_CHOICE`, dropdown `SELECT`, and checkbox
 `MULTI_SELECT`. Quiz generation uses a configurable
-[OpenAI-compatible provider or Codex gateway](../AI/LLM_CONFIGURATION.md).
+[Per-user OpenAI API keys and text models](../AI/LLM_CONFIGURATION.md).
 
 ## Start here
 

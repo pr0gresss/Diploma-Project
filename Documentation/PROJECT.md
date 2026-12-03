@@ -55,10 +55,9 @@ See `Documentation/Frontend/README.md` for details.
 
 ## Documentation
 
-- [AI provider configuration and Codex gateway](Backend/AI/LLM_CONFIGURATION.md)
+- [Per-user OpenAI API keys](Backend/AI/LLM_CONFIGURATION.md)
 
-- [`Documentation/Backend/AI/OPENAI_OAUTH.md`](Backend/AI/OPENAI_OAUTH.md) — consent-based
-  OpenAI plan usage, typed quiz generation, setup and limitations.
+- OpenAI keys are configured in website AI settings and encrypted by the backend.
 
 - [`Documentation/Backend/API/README.md`](Backend/API/README.md) — Swagger/OpenAPI
   reference, examples, getting-started/integration guides and architecture.

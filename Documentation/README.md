@@ -9,7 +9,7 @@ For startup commands, begin with the [backend README](../Backend/README.md).
 | --- | --- |
 | [Backend](Backend/README.md) | Application structure, commands, environment configuration, and extraction |
 | [Backend/API](Backend/API/README.md) | Swagger/OpenAPI reference, HTTP examples, authentication, and integration guides |
-| [Backend/AI](Backend/AI/README.md) | AI provider configuration and optional OpenAI OAuth setup |
+| [Backend/AI](Backend/AI/README.md) | Per-user OpenAI API keys, encrypted storage and text-model catalogs |
 | [Backend/Storage](Backend/Storage/README.md) | Private object storage and Cloudflare R2 setup |
 | [Database](Database/README.md) | Schema, data dictionary, integrity rules, Prisma migrations, roles, and test data |
 | [Frontend](Frontend/README.md) | Angular structure, development server, and build commands |

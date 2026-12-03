@@ -1,3 +1,7 @@
+import { ThrottlerModule } from '@nestjs/throttler';
+import { AiSettingsModule } from './modules/ai-settings/ai-settings.module.js';
+import { AiSettingsController } from './modules/ai-settings/ai-settings.controller.js';
+import { AiCompletionsModule } from './infrastructure/ai/ai.module.js';
 import { Module, StandardSchemaValidationPipe } from '@nestjs/common';
 import { APP_FILTER, APP_PIPE } from '@nestjs/core';
 import { ConfigModule } from '@nestjs/config';
@@ -25,6 +29,9 @@ import { ValidationError } from './common/errors/index.js';
       validate: validateEnvironment,
     }),
     PrismaModule,
+    ThrottlerModule.forRoot([{ ttl: 60000, limit: 30 }]),
+    AiSettingsModule,
+    AiCompletionsModule,
     StorageModule,
     UsersModule,
     AuthModule,
@@ -36,7 +43,7 @@ import { ValidationError } from './common/errors/index.js';
     AttemptsModule,
     ProgressModule,
   ],
-  controllers: [AppController],
+  controllers: [AppController, AiSettingsController],
   providers: [
     AppService,
     { provide: APP_FILTER, useClass: ApplicationErrorFilter },

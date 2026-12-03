@@ -73,3 +73,7 @@ These are implementation-based justifications, not historical decision records.
 
 Source entrypoints: [routes](../../Frontend/src/app/app.routes.ts), [providers](../../Frontend/src/app/app.config.ts), [shared state](../../Frontend/src/app/shared/layout/platform-state.service.ts).
 
+
+## AI settings state
+
+features/settings contains SettingsDialogComponent and shell-scoped AiSettingsStore. The modal is not a route. The store loads masked metadata and text-model IDs through AiSettingsRepository; raw keys remain transient form input only. See [settings flow](AI_SETTINGS.md).
