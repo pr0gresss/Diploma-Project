@@ -1,4 +1,5 @@
 import { GenerateQuizDialogComponent } from '../../shared/components/generate-quiz-dialog.component';
+import { GenerateStudyNoteDialogComponent } from '../../shared/components/generate-study-note-dialog.component';
 import { HttpErrorResponse } from '@angular/common/http';
 import {
   ChangeDetectionStrategy,
@@ -15,7 +16,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { concatMap, from, Subscription } from 'rxjs';
 
 import { findQuizProgress, toWorkspaceFile } from '../../shared/services/adapters';
-import { Material, ProgressReport, Quiz } from '../../shared/services/api.models';
+import { Material, ProgressReport, Quiz, StudyGuide } from '../../shared/services/api.models';
 import { MaterialsService } from '../../shared/services/materials.service';
 import { WorkspaceOverviewService } from '../../shared/services/workspace-overview.service';
 import { PlatformState } from '../../shared/layout/platform-state.service';
@@ -35,6 +36,7 @@ import { DeleteFileDialogComponent } from './delete-file-dialog.component';
     IconComponent,
     WorkspaceTabsComponent,
     GenerateQuizDialogComponent,
+    GenerateStudyNoteDialogComponent,
     RenameWorkspaceDialogComponent,
     DeleteWorkspaceDialogComponent,
     RenameFileDialogComponent,
@@ -59,6 +61,7 @@ export class WorkspacePageComponent {
 
   readonly generationMaterials = signal<Material[]>([]);
   readonly showGenerator = signal(false);
+  readonly showNotesGenerator = signal(false);
   readonly selectedMaterialIds = computed(() => this.selectedFiles().map((f) => f.id));
 
   readonly files = signal<WorkspaceFile[]>([]);
@@ -186,12 +189,25 @@ export class WorkspacePageComponent {
     this.showGenerator.set(true);
   }
 
+  openNotes(): void {
+    if (!this.selectedCount()) return;
+    this.showNotesGenerator.set(true);
+  }
+
   generated(results: Quiz[]): void {
     this.showGenerator.set(false);
     const returnUrl = '/workspaces/' + this.workspaceId() + '/quizzes';
     if (results.length === 1)
       void this.router.navigate(['/quizzes', results[0].id], { queryParams: { returnUrl } });
     else void this.router.navigate(['/workspaces', this.workspaceId(), 'quizzes']);
+  }
+
+  notesGenerated(results: StudyGuide[]): void {
+    this.showNotesGenerator.set(false);
+    const target = ['/workspaces', this.workspaceId(), 'study-notes'];
+    if (results.length === 1)
+      void this.router.navigate(target, { queryParams: { guide: results[0].id } });
+    else void this.router.navigate(target);
   }
 
   toggleMenu(event: Event): void {

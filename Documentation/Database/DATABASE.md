@@ -8,7 +8,7 @@ control for the AI Study Workspace diploma project.
 Migration [`20261123120000_question_types_and_selections`](../../Backend/prisma/migrations/20261123120000_question_types_and_selections/migration.sql)
 extends the original schema documented in Sections 1–15 below. Where those
 baseline sections describe single-answer-only quizzes, this revision supersedes
-them. The current schema has **11 tables and 4 enums**.
+them. The current schema has **13 tables and 4 enums**.
 
 - `quiz_questions.question_type` uses `quiz_question_type`:
   `SINGLE_CHOICE`, `SELECT`, `MULTI_SELECT`. Existing questions default to
@@ -36,8 +36,8 @@ The applied local migration preserved 3 quizzes, 4 attempts and 11 answers and
 backfilled 11 selection rows. The checksum of stored grades was unchanged.
 This describes the verification dataset, not a fixed production row count.
 
-For the API/OAuth flow and compatibility fields, see
-[`OPENAI_OAUTH.md`](../Backend/AI/OPENAI_OAUTH.md).
+For the API-key flow and configuration, see
+[`LLM_CONFIGURATION.md`](../Backend/AI/OPENAI_OAUTH.md).
 
 - **DBMS:** PostgreSQL 17
 - **Schema source of truth:** [`Backend/prisma/schema.prisma`](../../Backend/prisma/schema.prisma)
@@ -1203,3 +1203,24 @@ this checklist for every new object:
   then run integration tests; fail the pipeline on drift or missing grants.
 - **Schema changes:** follow Section 10.3 and Section 12.5; do not edit applied
   migrations.
+
+## Per-user OpenAI credentials
+
+Migration 20261203120000_user_openai_settings adds user_openai_settings. Each
+user_id is a primary/foreign key to users with ON DELETE CASCADE. Columns are
+ciphertext, nonce, tag, key_version, key_last4, model, credential_version,
+created_at and updated_at. AES-256-GCM binds ciphertext to its user/provider/key
+version; decryption keys remain in server secrets. API status selects only masked
+metadata. The updated_at trigger owns timestamps; credential_version increments
+on key replacement.
+
+The table explicitly revokes app_read access despite default reporting grants;
+app_write has CRUD and admin has full access. No plaintext key or password-style
+key hash is stored. quiz_drafts is the other extension to the original eleven-table
+schema; the current Prisma schema contains thirteen tables plus the progress view.
+
+Run npm run prisma:migrate:status and npm run prisma:migrate:deploy from Backend/.
+Committed migration files do not mean a given deployment has applied them. Do not
+reset populated databases. Check migration status separately for each application environment.
+The AI settings smoke test creates, migrates and removes its own disposable database;
+it does not migrate the configured application database.

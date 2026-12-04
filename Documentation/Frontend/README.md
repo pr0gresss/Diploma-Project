@@ -7,6 +7,8 @@ Angular 22 single-page application with SCSS, part of the AI Study Workspace mon
 - [Architecture, routes, state and technology choices](architecture.md)
 - [API services and contracts](api-services.md)
 - [User flows](user-flows.md)
+- [AI settings and live text-model catalog](AI_SETTINGS.md)
+- [Study-assistant user guide](../AI/USER_GUIDE.md)
 - [Testing and limitations](testing.md)
 - [Adaptive UI](../AdaptiveUI/README.md)
 
@@ -48,3 +50,7 @@ Question types include single choice, dropdown, multi select, and mixed types.
 The backend supports one source material per quiz. Selecting several documents
 therefore creates separate quizzes sequentially. If a request fails, completed
 quizzes are retained and Retry remaining skips those successful documents.
+
+## AI settings
+
+The sidebar/account menu opens an AI settings modal that loads saved backend settings and automatically fetches available text models. See [AI settings and models](AI_SETTINGS.md).

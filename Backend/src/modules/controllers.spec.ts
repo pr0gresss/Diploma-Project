@@ -1,3 +1,4 @@
+import { StudyGuideGenerationService } from './study-guides/study-guide-generation.service.js';
 import { AuthController } from './auth/auth.controller.js';
 import { AuthService } from './auth/auth.service.js';
 import { UsersController } from './users/users.controller.js';
@@ -128,10 +129,14 @@ describe('Controller to service delegation', () => {
       rename: mock(),
       delete: mock(),
     };
+    const generation = { generate: mock() };
     const controller = new StudyGuidesController(
       service as unknown as StudyGuidesService,
+      generation as unknown as StudyGuideGenerationService,
     );
     const body = { content: '# Notes' };
+    await controller.generate('user', 'material', {});
+    expect(generation.generate).toHaveBeenCalledWith('user', 'material', {});
     await controller.list('user', 'material', query);
     await controller.create('user', 'material', body);
     await controller.get('user', 'guide');

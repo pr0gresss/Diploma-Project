@@ -24,12 +24,39 @@ import {
   type RenameBody,
 } from '../../common/http/request.schemas.js';
 import { StudyGuidesService } from './study-guides.service.js';
+import { StudyGuideGenerationService } from './study-guide-generation.service.js';
+import { generateStudyGuideSchema } from './study-guide-generation.schemas.js';
 
 @ApiTags('Study guides')
 @ApiBearerAuth('bearerAuth')
 @Controller()
 export class StudyGuidesController {
-  constructor(private readonly guides: StudyGuidesService) {}
+  constructor(
+    private readonly guides: StudyGuidesService,
+    private readonly generation: StudyGuideGenerationService,
+  ) {}
+
+  @Post('materials/:materialId/study-guides/generate')
+  @ApiEndpoint({
+    id: 'generateStudyGuide',
+    summary:
+      'Generate Markdown study notes from an owned file’s extracted text',
+    description:
+      'Synchronous generation from stored extracted text only. Requires an owned READY material and the current user’s OpenAI API key/model. Body accepts only an optional displayName. Sends source text to OpenAI using that user’s API billing; uses server input, output and timeout limits. Records a GENERATE_GUIDE job and publishes Markdown metadata/job success atomically after private storage write. No automatic retries or frontend integration.',
+    params: ['materialId'],
+    body: generateStudyGuideSchema,
+    response: 'StudyGuide',
+    status: 201,
+    errors: [400, 404, 409, 503],
+    example: { displayName: 'Revision notes' },
+  })
+  generate(
+    @CurrentUser('id') userId: string,
+    @Param('materialId', { schema: uuidSchema }) id: string,
+    @Body({ schema: generateStudyGuideSchema }) input: unknown,
+  ) {
+    return this.generation.generate(userId, id, input);
+  }
 
   @Get('materials/:materialId/study-guides')
   @ApiEndpoint({

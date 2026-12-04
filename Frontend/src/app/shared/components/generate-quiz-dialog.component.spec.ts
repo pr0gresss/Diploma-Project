@@ -1,3 +1,5 @@
+import { HttpErrorResponse } from '@angular/common/http';
+import { PlatformState } from '../layout/platform-state.service';
 import { TestBed } from '@angular/core/testing';
 import { of, Subject, throwError } from 'rxjs';
 import { vi } from 'vitest';
@@ -19,7 +21,10 @@ describe('Quiz generation dialog', () => {
     const generateQuiz = vi.fn().mockReturnValue(of({ id: 'quiz' }));
     await TestBed.configureTestingModule({
       imports: [GenerateQuizDialogComponent],
-      providers: [{ provide: QuizzesService, useValue: { generateQuiz } }],
+      providers: [
+        { provide: QuizzesService, useValue: { generateQuiz } },
+        { provide: PlatformState, useValue: { openSettings: vi.fn() } },
+      ],
     }).compileComponents();
     const fixture = TestBed.createComponent(GenerateQuizDialogComponent);
     fixture.componentRef.setInput('materials', materials);
@@ -67,5 +72,19 @@ describe('Quiz generation dialog', () => {
     expect(component.error()).toContain('Completed quizzes are saved');
     await component.submit(new Event('submit'));
     expect(generateQuiz.mock.calls.map((call) => call[0])).toEqual(['a', 'b', 'b']);
+  });
+  it('offers Settings recovery when the user has no API key', async () => {
+    const { fixture, component, generateQuiz } = await setup();
+    generateQuiz.mockReturnValue(
+      throwError(
+        () => new HttpErrorResponse({ status: 503, error: { details: { reason: 'key_missing' } } }),
+      ),
+    );
+    component.selected.set(['a']);
+    await component.submit(new Event('submit'));
+    fixture.detectChanges();
+    expect(component.needsAiSettings()).toBe(true);
+    component.openAiSettings();
+    expect(TestBed.inject(PlatformState).openSettings).toHaveBeenCalledOnce();
   });
 });

@@ -10,6 +10,7 @@
     (tabSelect)="state.setTab($event)"
     (createWorkspace)="state.createWorkspace($event)"
     (menuClose)="state.closeMenu()"
+    (settingsOpen)="state.openSettings()"
   />
 
   @if (state.mobileMenuOpen()) {
@@ -21,7 +22,7 @@
     ></button>
   }
 
-  <div class="platform-main">
+  <div class="platform-main" [class.has-ai-key-warning]="showAiKeyWarning()">
     <app-header
       [section]="state.section()"
       [currentLabel]="state.selectedWorkspace().name"
@@ -30,15 +31,21 @@
       [userEmail]="auth.user()?.email ?? ''"
       [workspaces]="state.workspaces()"
       [selectedWorkspaceId]="state.selectedWorkspace().id"
+      [showAiKeyWarning]="showAiKeyWarning()"
       (searchToggle)="state.toggleSearch()"
       (searchResult)="state.openSearchResult($event)"
       (menuToggle)="state.toggleMenu()"
       (workspaceSelect)="openWorkspace($event)"
       (signOut)="signOut()"
+      (settingsOpen)="state.openSettings()"
     />
 
     <div class="platform-content">
       <router-outlet />
     </div>
   </div>
+
+  @if (state.settingsOpen()) {
+    <app-settings-dialog (cancel)="state.closeSettings()" (saved)="state.closeSettings()" />
+  }
 </div>

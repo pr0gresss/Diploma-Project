@@ -1,0 +1,123 @@
+<div class="dialog-backdrop" (click)="close()"></div>
+
+<div
+  #settingsDialog
+  class="dialog"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="settings-title"
+  aria-describedby="settings-copy"
+  tabindex="-1"
+  (keydown.escape)="close()"
+>
+  <p class="eyebrow">ACCOUNT</p>
+  <h2 id="settings-title" class="serif">AI settings</h2>
+  <p id="settings-copy" class="dialog-copy">
+    Connect your own OpenAI API key to generate quizzes. API requests use your OpenAI billing, not a
+    ChatGPT subscription.
+  </p>
+
+  @if (store.configured()) {
+    <p class="saved-status" role="status">
+      <app-icon class="saved-status-icon" name="check-green" [size]="15" />
+      <span
+        >Key saved ending in <strong>•••• {{ store.keyLast4() }}</strong></span
+      >
+    </p>
+  }
+
+  @if (feedback()) {
+    <p class="dialog-feedback" role="status">{{ feedback() }}</p>
+  }
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <fieldset class="settings-fields" [disabled]="busy() || loadFailed()">
+      <label class="field">
+        <span>{{ store.configured() ? 'Replace API key (optional)' : 'OpenAI API key' }}</span>
+        <input
+          type="password"
+          (blur)="loadModels()"
+          [readonly]="busy() || loadFailed()"
+          formControlName="apiKey"
+          maxlength="512"
+          autocomplete="off"
+          autocapitalize="none"
+          spellcheck="false"
+          [placeholder]="store.configured() ? 'Leave blank to keep the current key' : 'sk-...'"
+          [class.invalid]="keyError()"
+          [attr.aria-invalid]="keyError() ? 'true' : null"
+          [attr.aria-describedby]="keyError() ? 'settings-key-error' : 'settings-key-hint'"
+        />
+        @if (keyError()) {
+          <small class="field-error" id="settings-key-error">{{ keyError() }}</small>
+        } @else {
+          <small class="field-hint" id="settings-key-hint">
+            Your key is encrypted on the server. Only its last four characters are displayed.
+          </small>
+        }
+      </label>
+
+      <div class="field">
+        <span id="settings-model-label">Model</span>
+        <div class="model-row">
+          <select
+            formControlName="model"
+            aria-labelledby="settings-model-label"
+            [attr.aria-describedby]="
+              loadingModels() ? null : modelError() ? 'settings-model-error' : 'settings-model-hint'
+            "
+            [attr.aria-invalid]="!loadingModels() && modelError() ? 'true' : null"
+            [attr.disabled]="busy() || loadFailed() ? '' : null"
+          >
+            <option value="" disabled>
+              {{
+                loadingModels()
+                  ? 'Loading text models…'
+                  : modelOptions().length
+                    ? 'Select a text model'
+                    : 'Enter an API key to see text models'
+              }}
+            </option>
+            @for (option of modelOptions(); track option.id) {
+              <option [value]="option.id">{{ option.label }}</option>
+            }
+          </select>
+          <app-icon class="model-chevron" name="down" [size]="13" />
+        </div>
+        @if (!loadingModels() && modelError()) {
+          <small class="field-error" id="settings-model-error">{{ modelError() }}</small>
+        } @else if (!loadingModels()) {
+          <small class="field-hint" id="settings-model-hint">
+            Loads automatically using your saved key.
+          </small>
+        }
+      </div>
+
+      @if (store.configured()) {
+        <div class="key-actions">
+          <button
+            type="button"
+            class="btn secondary"
+            [disabled]="busy() || hasUnsavedChanges()"
+            (click)="testConnection()"
+          >
+            Test connection
+          </button>
+          <button type="button" class="btn secondary" [disabled]="busy()" (click)="remove()">
+            Remove key
+          </button>
+        </div>
+      }
+    </fieldset>
+
+    <div class="dialog-actions">
+      <button type="button" class="btn secondary" (click)="cancelDialog()">Cancel</button>
+      <button
+        type="submit"
+        class="btn primary"
+        [disabled]="busy() || loadingModels() || loadFailed()"
+      >
+        Save
+      </button>
+    </div>
+  </form>
+</div>

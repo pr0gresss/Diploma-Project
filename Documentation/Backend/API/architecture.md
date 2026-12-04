@@ -19,7 +19,7 @@ flowchart LR
     services --> postgres
     services --> storage["ObjectStorage adapter"]
     storage --> disk[("Private local disk or Cloudflare R2")]
-    services --> ai["Owner-scoped OAuth CompletionsService"]
+    services --> ai["Per-user API-key CompletionsService"]
     ai --> responses["OpenAI public Responses API"]
     worker["Extraction worker (TIKA_URL enabled)"] --> tika["Apache Tika"]
     worker --> services
@@ -65,10 +65,14 @@ sequenceDiagram
 | Materials | Validated document storage and extraction status | Workspace material lists/uploads; material reads/rename/delete/text/retry |
 | Processing jobs | PostgreSQL queue and extraction completion/failure | Read-only `/materials/{materialId}/jobs`; worker mutations internal |
 | Study guides | Store/read validated Markdown content | Material guide lists/creation; guide reads/rename/delete |
-| Quizzes | Persist typed quizzes; optional OAuth generation; hide answers while taking | Material quiz lists/creation/generation; quiz reads/rename/delete |
+| Quizzes | Persist typed quizzes; per-user OpenAI generation; hide answers while taking | Material quiz lists/creation/generation; quiz reads/rename/delete |
 | Attempts | Server grading and immutable assessment history | Quiz attempt lists/submission, personal history and result reads |
 | Progress | Aggregate user quiz history | `/me/progress`, `/me/progress/overview` |
 
-The migrated database defines eleven relational tables, four enums and a progress view. These are not
+The migrated database defines thirteen relational tables, four enums and a progress view. These are not
 automatically API response models. Only models returned by exposed endpoints
 belong in the current public OpenAPI contract.
+
+## Generated study notes
+
+POST /materials/{materialId}/study-guides/generate uses StudyGuideGenerationService and the shared per-user CompletionsService. It reads owned stored extracted text, reserves a GENERATE_GUIDE job, writes private Markdown, then commits guide metadata and job success together. See [generation lifecycle](../AI/STUDY_NOTE_GENERATION.md).

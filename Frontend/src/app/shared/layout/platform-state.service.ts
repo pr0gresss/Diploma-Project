@@ -32,6 +32,7 @@ export class PlatformState {
   readonly activeNav = signal<SidePanelNav>('workspaces');
   readonly activeTab = signal<SidePanelTab>('files');
   readonly searchOpen = signal(false);
+  readonly settingsOpen = signal(false);
   readonly mobileMenuOpen = signal(false);
 
   setSection(section: PlatformSection): void {
@@ -158,6 +159,15 @@ export class PlatformState {
     this.mobileMenuOpen.set(false);
   }
 
+  openSettings(): void {
+    this.mobileMenuOpen.set(false);
+    this.settingsOpen.set(true);
+  }
+
+  closeSettings(): void {
+    this.settingsOpen.set(false);
+  }
+
   reset(): void {
     this.workspaceRequest?.unsubscribe();
     this.workspaces.set([]);
@@ -167,6 +177,7 @@ export class PlatformState {
     this.activeTab.set('files');
     this.headerSearch.reset();
     this.searchOpen.set(false);
+    this.settingsOpen.set(false);
     this.mobileMenuOpen.set(false);
   }
 }

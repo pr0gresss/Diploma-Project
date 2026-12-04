@@ -91,6 +91,581 @@
         ]
       }
     },
+    "/me/ai-settings": {
+      "get": {
+        "description": "Read masked OpenAI settings",
+        "operationId": "getAiSettings",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Operation succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiSettings"
+                },
+                "example": {
+                  "configured": false,
+                  "keyLast4": null,
+                  "model": null,
+                  "updatedAt": null
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request parameters or body.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpErrorResponse"
+                },
+                "example": {
+                  "statusCode": 400,
+                  "message": "Request validation failed",
+                  "errorCode": "validation_error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpErrorResponse"
+                },
+                "example": {
+                  "statusCode": 401,
+                  "message": "Unauthorized",
+                  "errorCode": "missing_credentials"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpErrorResponse"
+                },
+                "example": {
+                  "statusCode": 500,
+                  "message": "Internal server error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Read masked OpenAI settings",
+        "tags": [
+          "AI Settings"
+        ]
+      },
+      "put": {
+        "description": "Save an encrypted per-user OpenAI API key and model",
+        "operationId": "saveAiSettings",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "apiKey": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 512
+                  },
+                  "model": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64,
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+                  }
+                },
+                "required": [
+                  "model"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Operation succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiSettings"
+                },
+                "example": {
+                  "configured": false,
+                  "keyLast4": null,
+                  "model": null,
+                  "updatedAt": null
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request parameters or body.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpErrorResponse"
+                },
+                "example": {
+                  "statusCode": 400,
+                  "message": "Request validation failed",
+                  "errorCode": "validation_error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpErrorResponse"
+                },
+                "example": {
+                  "statusCode": 401,
+                  "message": "Unauthorized",
+                  "errorCode": "missing_credentials"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpErrorResponse"
+                },
+                "example": {
+                  "statusCode": 500,
+                  "message": "Internal server error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Private object storage or the AI provider is unavailable or not configured.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpErrorResponse"
+                },
+                "example": {
+                  "statusCode": 503,
+                  "message": "Service temporarily unavailable",
+                  "errorCode": "storage_error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Save an encrypted per-user OpenAI API key and model",
+        "tags": [
+          "AI Settings"
+        ]
+      },
+      "delete": {
+        "description": "Remove the saved OpenAI key without revoking it at OpenAI",
+        "operationId": "removeAiSettings",
+        "parameters": [],
+        "responses": {
+          "204": {
+            "description": "Deleted successfully; no response body."
+          },
+          "400": {
+            "description": "Invalid request parameters or body.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpErrorResponse"
+                },
+                "example": {
+                  "statusCode": 400,
+                  "message": "Request validation failed",
+                  "errorCode": "validation_error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpErrorResponse"
+                },
+                "example": {
+                  "statusCode": 401,
+                  "message": "Unauthorized",
+                  "errorCode": "missing_credentials"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpErrorResponse"
+                },
+                "example": {
+                  "statusCode": 500,
+                  "message": "Internal server error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Remove the saved OpenAI key without revoking it at OpenAI",
+        "tags": [
+          "AI Settings"
+        ]
+      }
+    },
+    "/me/ai-settings/models": {
+      "get": {
+        "description": "List text models available to the saved OpenAI key",
+        "operationId": "listAiModels",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Operation succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiModels"
+                },
+                "example": {
+                  "models": [
+                    "gpt-6.2-astra",
+                    "gpt-6.1-terra",
+                    "gpt-6-luna",
+                    "gpt-4.1-mini"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request parameters or body.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpErrorResponse"
+                },
+                "example": {
+                  "statusCode": 400,
+                  "message": "Request validation failed",
+                  "errorCode": "validation_error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpErrorResponse"
+                },
+                "example": {
+                  "statusCode": 401,
+                  "message": "Unauthorized",
+                  "errorCode": "missing_credentials"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpErrorResponse"
+                },
+                "example": {
+                  "statusCode": 500,
+                  "message": "Internal server error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Private object storage or the AI provider is unavailable or not configured.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpErrorResponse"
+                },
+                "example": {
+                  "statusCode": 503,
+                  "message": "Service temporarily unavailable",
+                  "errorCode": "storage_error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "List text models available to the saved OpenAI key",
+        "tags": [
+          "AI Settings"
+        ]
+      },
+      "post": {
+        "description": "List text models available to an unsaved OpenAI key",
+        "operationId": "listAiModelsForKey",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "apiKey": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 512
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Operation succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiModels"
+                },
+                "example": {
+                  "models": [
+                    "gpt-6.2-astra",
+                    "gpt-6.1-terra",
+                    "gpt-6-luna",
+                    "gpt-4.1-mini"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request parameters or body.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpErrorResponse"
+                },
+                "example": {
+                  "statusCode": 400,
+                  "message": "Request validation failed",
+                  "errorCode": "validation_error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpErrorResponse"
+                },
+                "example": {
+                  "statusCode": 401,
+                  "message": "Unauthorized",
+                  "errorCode": "missing_credentials"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpErrorResponse"
+                },
+                "example": {
+                  "statusCode": 500,
+                  "message": "Internal server error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Private object storage or the AI provider is unavailable or not configured.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpErrorResponse"
+                },
+                "example": {
+                  "statusCode": 503,
+                  "message": "Service temporarily unavailable",
+                  "errorCode": "storage_error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "List text models available to an unsaved OpenAI key",
+        "tags": [
+          "AI Settings"
+        ]
+      }
+    },
+    "/me/ai-settings/test": {
+      "post": {
+        "description": "Test saved OpenAI settings with a small billable request",
+        "operationId": "testAiSettings",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Operation succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AiTest"
+                },
+                "example": {
+                  "success": true
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request parameters or body.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpErrorResponse"
+                },
+                "example": {
+                  "statusCode": 400,
+                  "message": "Request validation failed",
+                  "errorCode": "validation_error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpErrorResponse"
+                },
+                "example": {
+                  "statusCode": 401,
+                  "message": "Unauthorized",
+                  "errorCode": "missing_credentials"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpErrorResponse"
+                },
+                "example": {
+                  "statusCode": 500,
+                  "message": "Internal server error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Private object storage or the AI provider is unavailable or not configured.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpErrorResponse"
+                },
+                "example": {
+                  "statusCode": 503,
+                  "message": "Service temporarily unavailable",
+                  "errorCode": "storage_error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Test saved OpenAI settings with a small billable request",
+        "tags": [
+          "AI Settings"
+        ]
+      }
+    },
+    "/health": {
+      "get": {
+        "description": "Public readiness probe with a bounded database query. No private diagnostic details.",
+        "operationId": "getHealth",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Ready"
+          },
+          "503": {
+            "description": "Unavailable"
+          }
+        },
+        "security": [],
+        "summary": "Database readiness",
+        "tags": [
+          "System"
+        ]
+      }
+    },
     "/me": {
       "get": {
         "description": "Read the current account profile",
@@ -2110,6 +2685,168 @@
         ]
       }
     },
+    "/materials/{materialId}/study-guides/generate": {
+      "post": {
+        "description": "Synchronous generation from stored extracted text only. Requires an owned READY material and the current user’s OpenAI API key/model. Body accepts only an optional displayName. Sends source text to OpenAI using that user’s API billing; uses server input, output and timeout limits. Records a GENERATE_GUIDE job and publishes Markdown metadata/job success atomically after private storage write. No automatic retries or frontend integration.",
+        "operationId": "generateStudyGuide",
+        "parameters": [
+          {
+            "name": "materialId",
+            "required": true,
+            "in": "path",
+            "description": "Owned resource identifier.",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "displayName": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 255
+                  }
+                },
+                "additionalProperties": false
+              },
+              "examples": {
+                "typical": {
+                  "summary": "Typical request",
+                  "value": {
+                    "displayName": "Revision notes"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Operation succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StudyGuide"
+                },
+                "example": {
+                  "id": "11111111-1111-4111-8111-111111111111",
+                  "materialId": "33333333-3333-4333-8333-333333333333",
+                  "displayName": "Transactions study guide",
+                  "createdAt": "2026-11-01T10:00:00.000Z",
+                  "updatedAt": "2026-11-01T10:00:00.000Z"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request parameters or body.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpErrorResponse"
+                },
+                "example": {
+                  "statusCode": 400,
+                  "message": "Request validation failed",
+                  "errorCode": "validation_error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpErrorResponse"
+                },
+                "example": {
+                  "statusCode": 401,
+                  "message": "Unauthorized",
+                  "errorCode": "missing_credentials"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found, including resources owned by another user.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpErrorResponse"
+                },
+                "example": {
+                  "statusCode": 404,
+                  "message": "Resource not found",
+                  "errorCode": "not_found"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Operation conflicts with resource state, uniqueness or assessment history.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpErrorResponse"
+                },
+                "example": {
+                  "statusCode": 409,
+                  "message": "Operation conflicts with resource state",
+                  "errorCode": "conflict"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpErrorResponse"
+                },
+                "example": {
+                  "statusCode": 500,
+                  "message": "Internal server error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Private object storage or the AI provider is unavailable or not configured.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpErrorResponse"
+                },
+                "example": {
+                  "statusCode": 503,
+                  "message": "Service temporarily unavailable",
+                  "errorCode": "storage_error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Generate Markdown study notes from an owned file’s extracted text",
+        "tags": [
+          "Study guides"
+        ]
+      }
+    },
     "/materials/{materialId}/study-guides": {
       "get": {
         "description": "List study guides for an owned material",
@@ -2895,7 +3632,7 @@
     },
     "/materials/{materialId}/quizzes/generate": {
       "post": {
-        "description": "Requires owned READY extracted text and configured LLM_MODEL/LLM_API_KEY. Uses the LLM_BASE_URL OpenAI-compatible Chat Completions API with JSON mode and local schema validation. LLM_TIMEOUT_MS, LLM_MAX_CONTEXT_CHARS (including instructions/schema), and LLM_MAX_OUTPUT_TOKENS bound requests. Runs synchronously; poll material jobs for status. No automatic retries, provider fallback or partial publication.",
+        "description": "Requires owned READY extracted text and the current user?s OpenAI API key/model saved in Settings. Uses the official OpenAI Chat Completions API with JSON mode and local schema validation. LLM_TIMEOUT_MS, LLM_MAX_CONTEXT_CHARS (including instructions/schema), and LLM_MAX_OUTPUT_TOKENS bound requests. Runs synchronously; poll material jobs for status. No automatic retries, provider fallback or partial publication.",
         "operationId": "generateQuiz",
         "parameters": [
           {
@@ -3742,7 +4479,7 @@
         ]
       },
       "delete": {
-        "description": "Delete a quiz without submitted attempts",
+        "description": "Delete a quiz and its submitted attempts",
         "operationId": "deleteQuiz",
         "parameters": [
           {
@@ -3841,7 +4578,7 @@
             "bearerAuth": []
           }
         ],
-        "summary": "Delete a quiz without submitted attempts",
+        "summary": "Delete a quiz and its submitted attempts",
         "tags": [
           "Quizzes"
         ]
@@ -4671,7 +5408,7 @@
         ]
       },
       "post": {
-        "description": "Submit selectedOptionIds for every question: one ID for SINGLE_CHOICE/SELECT, one or more for MULTI_SELECT. Multi-select is correct only when the complete correct set is selected with no extras; order is irrelevant. Legacy selectedOptionId is accepted instead of the array, not alongside it. User ID and score are never accepted. Every submission creates a new attempt; retries are not idempotent.",
+        "description": "Submit selectedOptionIds for answered questions; unanswered questions may be omitted or sent with an empty array and are graded incorrect. Use one ID for SINGLE_CHOICE/SELECT and one or more for MULTI_SELECT. Multi-select is correct only when the complete correct set is selected with no extras; order is irrelevant. Legacy selectedOptionId is accepted instead of the array, not alongside it. User ID and score are never accepted. Every submission creates a new attempt; retries are not idempotent.",
         "operationId": "submitQuizAttempt",
         "parameters": [
           {
@@ -4694,7 +5431,6 @@
                 "type": "object",
                 "properties": {
                   "answers": {
-                    "minItems": 1,
                     "maxItems": 100,
                     "type": "array",
                     "items": {
@@ -4712,7 +5448,6 @@
                           "description": "Legacy single-selection field. Prefer selectedOptionIds; do not supply both."
                         },
                         "selectedOptionIds": {
-                          "minItems": 1,
                           "maxItems": 10,
                           "type": "array",
                           "items": {
@@ -5319,6 +6054,75 @@
           "message",
           "statusCode"
         ]
+      },
+      "AiSettings": {
+        "type": "object",
+        "properties": {
+          "configured": {
+            "type": "boolean"
+          },
+          "keyLast4": {
+            "nullable": true,
+            "type": "string"
+          },
+          "model": {
+            "nullable": true,
+            "type": "string"
+          },
+          "updatedAt": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "configured",
+          "keyLast4",
+          "model",
+          "updatedAt"
+        ],
+        "example": {
+          "configured": false,
+          "keyLast4": null,
+          "model": null,
+          "updatedAt": null
+        }
+      },
+      "AiModels": {
+        "type": "object",
+        "properties": {
+          "models": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "OpenAI text/chat model ids available to the key, newest first."
+          }
+        },
+        "required": [
+          "models"
+        ],
+        "example": {
+          "models": [
+            "gpt-6.2-astra",
+            "gpt-6.1-terra",
+            "gpt-6-luna",
+            "gpt-4.1-mini"
+          ]
+        }
+      },
+      "AiTest": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "success"
+        ],
+        "example": {
+          "success": true
+        }
       },
       "User": {
         "type": "object",

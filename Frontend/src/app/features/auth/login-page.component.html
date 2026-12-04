@@ -11,9 +11,7 @@
     <div class="intro-copy">
       <p class="eyebrow">AI STUDY WORKSPACE</p>
       <h1 class="serif">Pick up where you left off.</h1>
-      <p>
-        Turn your course material into study notes and quizzes, then practice until it sticks.
-      </p>
+      <p>Turn your course material into study notes and quizzes, then practice until it sticks.</p>
     </div>
   </section>
 
@@ -56,7 +54,9 @@
             [attr.aria-describedby]="fieldError('password') ? 'login-password-error' : null"
           />
           @if (fieldError('password')) {
-            <small class="field-error" id="login-password-error">{{ fieldError('password') }}</small>
+            <small class="field-error" id="login-password-error">{{
+              fieldError('password')
+            }}</small>
           }
         </label>
 

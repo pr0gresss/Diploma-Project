@@ -15,6 +15,32 @@ describe('validateEnvironment', () => {
       PORT: 4000,
     });
   });
+  it('accepts optional authenticated HTTPS Tika without changing local defaults', () => {
+    expect(
+      validateEnvironment({ ...base, TIKA_API_TOKEN: '' }).TIKA_API_TOKEN,
+    ).toBeUndefined();
+    expect(
+      validateEnvironment({
+        ...base,
+        TIKA_URL: 'https://tika.example.com',
+        TIKA_API_TOKEN: 'a'.repeat(32),
+      }).TIKA_API_TOKEN,
+    ).toBe('a'.repeat(32));
+    expect(() =>
+      validateEnvironment({
+        ...base,
+        TIKA_URL: 'http://tika:9998',
+        TIKA_API_TOKEN: 'a'.repeat(32),
+      }),
+    ).toThrow();
+    expect(() =>
+      validateEnvironment({
+        ...base,
+        TIKA_URL: 'https://tika.example.com',
+        TIKA_API_TOKEN: 'short',
+      }),
+    ).toThrow();
+  });
   it('ignores legacy OAuth settings when configuring the active LLM provider', () => {
     expect(() =>
       validateEnvironment({

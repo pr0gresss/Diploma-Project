@@ -23,7 +23,11 @@ export class MaterialsRepository {
     });
   }
 
-  uploadMaterial(workspaceId: string, file: File, displayName?: string): Observable<MaterialDetails> {
+  uploadMaterial(
+    workspaceId: string,
+    file: File,
+    displayName?: string,
+  ): Observable<MaterialDetails> {
     const body = new FormData();
     body.append('file', file);
     if (displayName) {

@@ -7,6 +7,7 @@ import {
   type Page,
 } from '../../common/pagination.js';
 import type { GuideSummary } from './study-guides.types.js';
+import { ConflictError } from '../../common/errors/index.js';
 
 const guideSelect = {
   id: true,
@@ -23,6 +24,65 @@ export interface OwnedGuide extends GuideSummary {
 @Injectable()
 export class StudyGuidesRepository {
   constructor(private readonly prisma: PrismaService) {}
+
+  async recoverGeneratedPublication(
+    jobId: string,
+    id: string,
+    storageKey: string,
+  ): Promise<GuideSummary | null> {
+    return this.prisma.$transaction(async (transaction) => {
+      // UPDATE locks the job row, waiting for an in-flight publisher to commit
+      // or roll back. If we win, FAILED prevents any later publication.
+      await transaction.processingJob.updateMany({
+        where: { id: jobId, jobType: 'GENERATE_GUIDE', status: 'RUNNING' },
+        data: {
+          status: 'FAILED',
+          finishedAt: new Date(),
+          errorMessage: 'Study-note generation failed; retry the operation',
+        },
+      });
+      return transaction.studyGuide.findFirst({
+        where: { id, storageKey },
+        select: guideSelect,
+      });
+    });
+  }
+
+  async publishGenerated(
+    userId: string,
+    jobId: string,
+    data: {
+      id: string;
+      materialId: string;
+      displayName: string;
+      storageKey: string;
+    },
+  ): Promise<GuideSummary> {
+    return this.prisma.$transaction(async (transaction) => {
+      const job = await transaction.processingJob.updateMany({
+        where: {
+          id: jobId,
+          materialId: data.materialId,
+          jobType: 'GENERATE_GUIDE',
+          status: 'RUNNING',
+          material: {
+            processingStatus: 'READY',
+            workspace: { ownerUserId: userId },
+          },
+        },
+        data: {
+          status: 'SUCCEEDED',
+          finishedAt: new Date(),
+          errorMessage: null,
+        },
+      });
+      if (job.count !== 1)
+        throw new ConflictError(
+          'Study-note generation job expired or the material is no longer available',
+        );
+      return transaction.studyGuide.create({ data, select: guideSelect });
+    });
+  }
 
   async findManyByMaterial(
     ownerUserId: string,

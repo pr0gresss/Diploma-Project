@@ -66,6 +66,7 @@ enum QuizQuestionType {
 }
 
 model User {
+  openAiSettings UserOpenAiSettings?
   id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   email        String   @db.VarChar(320)
   passwordHash String   @map("password_hash")
@@ -77,6 +78,21 @@ model User {
   attempts   QuizAttempt[]
 
   @@map("users")
+}
+
+model UserOpenAiSettings {
+  userId String @id @map("user_id") @db.Uuid
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  ciphertext String
+  nonce String
+  tag String
+  keyVersion String @map("key_version")
+  keyLast4 String @map("key_last4") @db.VarChar(4)
+  model String
+  credentialVersion Int @default(1) @map("credential_version")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @default(now()) @map("updated_at") @db.Timestamptz(6)
+  @@map("user_openai_settings")
 }
 
 model Workspace {

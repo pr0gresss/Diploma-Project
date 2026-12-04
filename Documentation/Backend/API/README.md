@@ -3,14 +3,18 @@
 This is the reference for the **implemented HTTP API**, not a proposed contract.
 Specification release: **2.0.0**, using **OpenAPI 3.0.0**.
 
-The API exposes 34 operations across authentication, profiles, workspaces,
+The API exposes 47 operations across authentication, profiles, AI settings, workspaces,
 materials, processing jobs, guides, quizzes, attempts and progress. Registration
 and sign-in are public; all other controller operations require a bearer JWT.
 Worker mutation methods remain internal.
 
 Questions support radio-button `SINGLE_CHOICE`, dropdown `SELECT`, and checkbox
 `MULTI_SELECT`. Quiz generation uses a configurable
-[OpenAI-compatible provider or Codex gateway](../AI/LLM_CONFIGURATION.md).
+[Per-user OpenAI API keys and text models](../AI/LLM_CONFIGURATION.md).
+
+AI workflow examples, prompt behavior and assessment limitations are documented
+in the [study-assistant guide](../../AI/README.md). Generated schemas remain the
+canonical API contract.
 
 ## Start here
 

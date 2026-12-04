@@ -1,0 +1,355 @@
+name: CI
+
+on:
+  push:
+    branches: [main, "feature/**"]
+    tags: ["v*"]
+    paths:
+      [
+        "Backend/**",
+        "Frontend/**",
+        "CI/**",
+        ".github/**",
+        ".gitattributes",
+        "Documentation/Backend/API/**",
+      ]
+  pull_request:
+    branches: [main]
+    paths:
+      [
+        "Backend/**",
+        "Frontend/**",
+        "CI/**",
+        ".github/**",
+        ".gitattributes",
+        "Documentation/Backend/API/**",
+      ]
+  workflow_dispatch:
+    inputs:
+      deploy:
+        description: Deploy validated images to Heroku
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}-${{ (github.ref == 'refs/heads/main' || inputs.deploy) && github.run_id || 'validation' }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: "24"
+  NPM_VERSION: "12.1.0"
+
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      backend: ${{ steps.filter.outputs.backend }}
+      frontend: ${{ steps.filter.outputs.frontend }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: dorny/paths-filter@v4
+        id: filter
+        with:
+          filters: |
+            backend:
+              - 'Backend/**'
+              - 'CI/**'
+              - '.github/**'
+              - '.gitattributes'
+              - 'Documentation/Backend/API/**'
+            frontend:
+              - 'Frontend/**'
+              - 'CI/**'
+              - '.github/**'
+              - '.gitattributes'
+
+  checks:
+    needs: changes
+    if: >-
+      github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v') ||
+      needs.changes.outputs.backend == 'true' || needs.changes.outputs.frontend == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        dir: [Backend, Frontend]
+    defaults:
+      run:
+        working-directory: ${{ matrix.dir }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: ${{ matrix.dir }}/package-lock.json
+      - name: Install
+        run: |
+          npm install --global npm@${{ env.NPM_VERSION }}
+          npm ci --ignore-scripts
+      - name: Generate Prisma client
+        if: matrix.dir == 'Backend'
+        run: npm run prisma:generate
+      - name: Lint
+        id: lint
+        run: npm run lint
+      - name: Format
+        id: format
+        if: success() || failure()
+        run: npm run format:check
+      - name: Type check
+        id: types
+        if: success() || failure()
+        run: npm run typecheck
+      - name: Audit production dependencies
+        id: audit
+        if: success() || failure()
+        continue-on-error: ${{ !inputs.deploy && (github.event_name == 'pull_request' || (github.ref != 'refs/heads/main' && !startsWith(github.ref, 'refs/tags/v'))) }}
+        run: npm run audit:ci
+      - name: Check summary
+        if: always()
+        env:
+          LINT: ${{ steps.lint.outcome }}
+          FORMAT: ${{ steps.format.outcome }}
+          TYPES: ${{ steps.types.outcome }}
+          AUDIT: ${{ steps.audit.outcome }}
+        run: |
+          printf '## ${{ matrix.dir }} checks\n\n| Check | Result |\n|---|---|\n| Lint | %s |\n| Format | %s |\n| Types | %s |\n| Audit | %s |\n' "$LINT" "$FORMAT" "$TYPES" "$AUDIT" >> "$GITHUB_STEP_SUMMARY"
+
+  test:
+    needs: checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        dir: [Backend, Frontend]
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: study_workspace
+          POSTGRES_USER: study
+          POSTGRES_PASSWORD: test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U study -d study_workspace"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      NODE_ENV: test
+      DATABASE_URL: postgresql://study:test@localhost:5432/study_workspace?schema=public
+      JWT_SECRET: ci-only-throwaway-secret-at-least-32-characters
+      STORAGE_DRIVER: local
+      PROCESSING_WORKER_ENABLED: "false"
+    defaults:
+      run:
+        working-directory: ${{ matrix.dir }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: ${{ matrix.dir }}/package-lock.json
+      - name: Install
+        run: |
+          npm install --global npm@${{ env.NPM_VERSION }}
+          npm ci --ignore-scripts
+      - name: Prepare database
+        if: matrix.dir == 'Backend'
+        run: |
+          npm run prisma:generate
+          npm run prisma:migrate:deploy
+          npm run prisma:migrate:status
+      - name: Unit tests and coverage
+        run: npm run test:ci
+      - name: Backend E2E tests
+        if: matrix.dir == 'Backend' && (success() || failure())
+        run: |
+          npm run test:e2e:ci
+          npm run test:ai-settings
+      - name: Check isolated Heroku configuration
+        if: matrix.dir == 'Backend'
+        run: |
+          node --test ../CI/heroku/*.test.mjs
+          node scripts/heroku-migration-smoke.mjs
+      - name: Test summary
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import glob, os, xml.etree.ElementTree as ET
+          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as summary:
+              summary.write('## Test results\n\n| Report | Passed | Failed | Skipped |\n|---|---|---|---|\n')
+              reports = glob.glob('reports/*.xml')
+              for report in reports:
+                  cases = list(ET.parse(report).getroot().iter('testcase'))
+                  failed = sum(case.find('failure') is not None or case.find('error') is not None for case in cases)
+                  skipped = sum(case.find('skipped') is not None for case in cases)
+                  summary.write(f'| {os.path.basename(report)} | {len(cases)-failed-skipped} | {failed} | {skipped} |\n')
+              if not reports:
+                  summary.write('\nNo test reports were produced; check the installation and test logs.\n')
+          PY
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: ${{ matrix.dir }}-reports
+          path: |
+            ${{ matrix.dir }}/coverage/
+            ${{ matrix.dir }}/reports/
+          retention-days: 14
+
+  build:
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        dir: [Backend, Frontend]
+    defaults:
+      run:
+        working-directory: ${{ matrix.dir }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: ${{ matrix.dir }}/package-lock.json
+      - name: Install
+        run: |
+          npm install --global npm@${{ env.NPM_VERSION }}
+          npm ci --ignore-scripts
+      - name: Generate Prisma client
+        if: matrix.dir == 'Backend'
+        run: npm run prisma:generate
+      - name: Production build
+        run: npm run build
+      - name: Check OpenAPI documentation
+        if: matrix.dir == 'Backend'
+        run: npm run docs:check
+      - uses: actions/upload-artifact@v6
+        with:
+          name: ${{ matrix.dir }}-dist
+          path: ${{ matrix.dir }}/dist/
+          if-no-files-found: error
+          retention-days: 14
+      - uses: actions/upload-artifact@v6
+        if: matrix.dir == 'Backend'
+        with:
+          name: openapi
+          path: Documentation/Backend/API/reference/openapi.json
+          if-no-files-found: error
+          retention-days: 14
+
+  images:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - image: backend-web
+            file: CI/backend.Dockerfile
+            target: runtime
+          - image: backend-migrate
+            file: CI/backend.Dockerfile
+            target: migrate
+          - image: frontend-web
+            file: CI/frontend.Dockerfile
+            target: runtime
+          - image: heroku-backend-web
+            file: CI/heroku/backend.Dockerfile
+            target: runtime
+          - image: heroku-backend-migrate
+            file: CI/heroku/backend.Dockerfile
+            target: migrate
+          - image: heroku-tika
+            file: CI/heroku/tika.Dockerfile
+            target: runtime
+    steps:
+      - uses: actions/checkout@v6
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: ${{ matrix.file }}
+          target: ${{ matrix.target }}
+          platforms: linux/amd64
+          push: false
+          load: ${{ matrix.image == 'heroku-tika' || github.ref == 'refs/heads/main' || inputs.deploy == true }}
+          provenance: false
+          sbom: false
+          tags: diploma/${{ matrix.image }}:${{ github.sha }}
+          cache-from: type=gha,scope=${{ matrix.image }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.image }}
+      - name: Verify Tika container startup and authentication
+        if: matrix.image == 'heroku-tika'
+        run: node CI/heroku/tika-container-smoke.mjs diploma/${{ matrix.image }}:${{ github.sha }}
+      - name: Save validated image
+        if: >-
+          (github.event_name == 'push' && github.ref == 'refs/heads/main' ||
+          github.event_name == 'workflow_dispatch' && inputs.deploy &&
+          (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/feature/deployment')) &&
+          (startsWith(matrix.image, 'heroku-') || matrix.image == 'frontend-web')
+        run: docker save diploma/${{ matrix.image }}:${{ github.sha }} -o /tmp/${{ matrix.image }}.tar
+      - uses: actions/upload-artifact@v6
+        if: >-
+          (github.event_name == 'push' && github.ref == 'refs/heads/main' ||
+          github.event_name == 'workflow_dispatch' && inputs.deploy &&
+          (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/feature/deployment')) &&
+          (startsWith(matrix.image, 'heroku-') || matrix.image == 'frontend-web')
+        with:
+          name: image-${{ matrix.image }}
+          path: /tmp/${{ matrix.image }}.tar
+          retention-days: 1
+
+  deploy:
+    needs: images
+    if: >-
+      github.event_name == 'push' && github.ref == 'refs/heads/main' ||
+      github.event_name == 'workflow_dispatch' && inputs.deploy &&
+      (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/feature/deployment')
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment: production
+    concurrency:
+      group: heroku-production
+      cancel-in-progress: false
+    env:
+      HEROKU_API_KEY: ${{ secrets.HEROKU_API_KEY }}
+      TIKA_API_TOKEN: ${{ secrets.TIKA_API_TOKEN }}
+      HEROKU_BACKEND_APP: ${{ vars.HEROKU_BACKEND_APP }}
+      HEROKU_FRONTEND_APP: ${{ vars.HEROKU_FRONTEND_APP }}
+      HEROKU_TIKA_APP: ${{ vars.HEROKU_TIKA_APP }}
+      BACKEND_ORIGIN: ${{ vars.BACKEND_ORIGIN }}
+      FRONTEND_ORIGIN: ${{ vars.FRONTEND_ORIGIN }}
+      TIKA_ORIGIN: ${{ vars.TIKA_ORIGIN }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: image-*
+          path: /tmp/deploy-images
+          merge-multiple: true
+      - name: Load validated images
+        run: |
+          for image in /tmp/deploy-images/*.tar; do
+            docker load -i "$image"
+          done
+      - name: Registry login
+        run: echo "$HEROKU_API_KEY" | docker login registry.heroku.com --username _ --password-stdin
+      - name: Deploy and verify
+        run: node CI/heroku/deploy.mjs
+      - name: Remove registry credentials
+        if: always()
+        run: docker logout registry.heroku.com

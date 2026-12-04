@@ -37,7 +37,9 @@
     }
 
     <div class="dialog-actions">
-      <button type="button" class="btn secondary" [disabled]="saving()" (click)="cancel.emit()">Cancel</button>
+      <button type="button" class="btn secondary" [disabled]="saving()" (click)="cancel.emit()">
+        Cancel
+      </button>
       <button type="submit" class="btn primary" [disabled]="saving()">
         {{ saving() ? 'Saving…' : 'Save changes' }}
       </button>

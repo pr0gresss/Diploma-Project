@@ -1,8 +1,17 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, effect, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  computed,
+  effect,
+  inject,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
 
+import { AiSettingsStore } from '../../features/settings/ai-settings.store';
+import { SettingsDialogComponent } from '../../features/settings/settings-dialog.component';
 import { HeaderComponent } from '../components/header.component';
 import { SidePanelComponent, SidePanelWorkspace } from '../components/side-panel.component';
 import { AuthService } from '../services/auth.service';
@@ -11,7 +20,8 @@ import { PlatformState } from './platform-state.service';
 @Component({
   selector: 'app-platform-template',
   standalone: true,
-  imports: [RouterOutlet, HeaderComponent, SidePanelComponent],
+  imports: [RouterOutlet, HeaderComponent, SidePanelComponent, SettingsDialogComponent],
+  providers: [AiSettingsStore],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './platform-template.component.html',
   styleUrl: './platform-template.component.scss',
@@ -19,6 +29,10 @@ import { PlatformState } from './platform-state.service';
 export class PlatformTemplateComponent {
   readonly state = inject(PlatformState);
   readonly auth = inject(AuthService);
+  readonly aiSettings = inject(AiSettingsStore);
+  readonly showAiKeyWarning = computed(
+    () => this.aiSettings.loaded() && !this.aiSettings.configured(),
+  );
 
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
@@ -31,6 +45,7 @@ export class PlatformTemplateComponent {
     });
 
     this.state.loadWorkspaces();
+    void this.aiSettings.load().catch(() => undefined);
     this.syncSection(this.router.url);
     this.router.events
       .pipe(

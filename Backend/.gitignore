@@ -29,3 +29,6 @@ npm-debug.log*
 Thumbs.db
 .idea/
 *.swp
+
+# CI reports
+/reports/

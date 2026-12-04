@@ -17,6 +17,10 @@ Each application is self-contained: dependencies, scripts, configuration and ign
 - Node.js **>= 24** and npm **12**
 - Docker (optional, for local PostgreSQL)
 
+Docker Engine/Desktop with Compose v2 is required for the full containerized
+stack. Node/npm are needed on the host only for non-container development or
+host-side checks; builds install their own toolchains inside containers.
+
 ## Backend
 
 To run the complete container stack (frontend, backend, PostgreSQL and Tika),
@@ -55,10 +59,13 @@ See `Documentation/Frontend/README.md` for details.
 
 ## Documentation
 
-- [AI provider configuration and Codex gateway](Backend/AI/LLM_CONFIGURATION.md)
+- [Container images, architecture, resources and requirement coverage](Deployment/CONTAINERS.md)
+- [Heroku deployment](Deployment/HEROKU.md)
+- [AI assistant architecture, prompts, scenarios and assessment gaps](AI/README.md)
 
-- [`Documentation/Backend/AI/OPENAI_OAUTH.md`](Backend/AI/OPENAI_OAUTH.md) — consent-based
-  OpenAI plan usage, typed quiz generation, setup and limitations.
+- [Per-user OpenAI API keys](Backend/AI/LLM_CONFIGURATION.md)
+
+- OpenAI keys are configured in website AI settings and encrypted by the backend.
 
 - [`Documentation/Backend/API/README.md`](Backend/API/README.md) — Swagger/OpenAPI
   reference, examples, getting-started/integration guides and architecture.

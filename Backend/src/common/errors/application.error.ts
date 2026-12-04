@@ -103,8 +103,9 @@ export class StorageError extends ApplicationError {
 
 export class AiUnavailableError extends ApplicationError {
   constructor(
-    message = 'AI generation is unavailable; reconnect OpenAI or check plan limits',
+    message = 'AI generation is unavailable; configure your OpenAI API key in Settings',
+    reason: string = 'unavailable',
   ) {
-    super(message, { code: 'ai_unavailable' });
+    super(message, { code: 'ai_unavailable', details: { reason } });
   }
 }

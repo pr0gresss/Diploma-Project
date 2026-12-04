@@ -31,7 +31,7 @@ export class QuizGenerationService {
     materialId: string,
     input: GenerateQuizInput,
   ): Promise<QuizSummary> {
-    this.completions.assertAllowed(userId);
+    await this.completions.assertAllowed(userId);
     const parsed = generateQuizSchema.safeParse(input);
     if (!parsed.success)
       throw new ValidationError('Invalid generation options');
@@ -41,7 +41,9 @@ export class QuizGenerationService {
       throw new ConflictError('Generate quizzes only from READY materials');
     const source = await this.materials.readExtractedText(userId, materialId);
     if (!source.trim()) {
-      throw new ValidationError('Extracted text is blank; retry document extraction');
+      throw new ValidationError(
+        'Extracted text is blank; retry document extraction',
+      );
     }
     if (source.length > this.completions.maxContextChars) {
       throw new ValidationError(

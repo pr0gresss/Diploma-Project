@@ -107,3 +107,7 @@ This table is a service overview; consult the backend reference for the complete
 - Quiz runner loads a quiz with `QuizzesService.getQuizForTaking()` and submits answers with `AttemptsService.submitQuizAttempt()`.
 
 The old hardcoded data files (`workspace-data.ts`, `quiz-data.ts`, `study-notes.data.ts`) have been removed. Only static UI copy remains in `quiz-ui.config.ts` and component templates.
+
+## AI settings and live model catalog
+
+AiSettingsRepository uses /api/me/ai-settings for GET/PUT/DELETE, /models for GET (saved key) or POST (transient key), and /test for POST. Settings status and the model catalog are separate responses. See [request contracts](AI_SETTINGS.md).

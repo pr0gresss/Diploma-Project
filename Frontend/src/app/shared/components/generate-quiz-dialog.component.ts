@@ -1,9 +1,11 @@
+import { PlatformState } from '../layout/platform-state.service';
 import {
   afterNextRender,
   Component,
   computed,
   ElementRef,
   inject,
+  Injector,
   input,
   output,
   signal,
@@ -90,6 +92,11 @@ export interface GenerateQuizWorkspace {
         </fieldset>
         @if (error()) {
           <p role="alert">{{ error() }}</p>
+          @if (needsAiSettings()) {
+            <button type="button" class="btn secondary" (click)="openAiSettings()">
+              Open AI settings
+            </button>
+          }
         }
         <footer>
           <button type="button" (click)="close()">
@@ -249,6 +256,12 @@ export class GenerateQuizDialogComponent {
   readonly completedIds = signal<string[]>([]);
   readonly busy = signal(false);
   readonly error = signal('');
+  readonly needsAiSettings = signal(false);
+  private readonly injector = inject(Injector);
+  openAiSettings(): void {
+    this.cancel.emit();
+    this.injector.get(PlatformState).openSettings();
+  }
   readonly type = signal<QuestionType | 'mixed'>('SINGLE_CHOICE');
   readonly count = signal(10);
   private results: Quiz[] = [];
@@ -324,10 +337,13 @@ export class GenerateQuizDialogComponent {
       if (!this.destroyed) this.generated.emit(this.results);
     } catch (error) {
       if (this.destroyed) return;
-      const message =
-        error instanceof HttpErrorResponse &&
-        error.status === 400 &&
-        typeof error.error?.message === 'string'
+      const reason = error instanceof HttpErrorResponse ? error.error?.details?.reason : undefined;
+      this.needsAiSettings.set(['key_missing', 'key_invalid', 'model_access'].includes(reason));
+      const message = this.needsAiSettings()
+        ? 'Configure your OpenAI API key and model in AI settings.'
+        : error instanceof HttpErrorResponse &&
+            error.status === 400 &&
+            typeof error.error?.message === 'string'
           ? error.error.message
           : 'Could not generate a quiz. Please try again.';
       this.error.set(

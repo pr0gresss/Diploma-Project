@@ -40,3 +40,13 @@ or change the application's tables. Service/HTTP/e2e/documentation utilities
 disable the worker before importing the application module.
 
 [Backend reference](README.md)
+
+## AI settings integration test
+
+npm run test:ai-settings builds the backend and creates a uniquely named disposable
+PostgreSQL database using DATABASE_URL credentials. The role needs CREATEDB. It
+applies migrations, exercises authenticated settings/model endpoints with two users
+and a mocked OpenAI client, verifies encrypted rows and reporting grants, then drops
+only that test database. It never makes live OpenAI requests. CI runs it after E2E.
+
+The AI settings smoke test also covers backend study-note generation with mocked extracted text/provider/storage, real PostgreSQL job/publication transactions and a pending-commit recovery regression.

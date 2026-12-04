@@ -73,7 +73,27 @@
           "defaultConfiguration": "development"
         },
         "test": {
-          "builder": "@angular/build:unit-test"
+          "builder": "@angular/build:unit-test",
+          "configurations": {
+            "ci": {
+              "watch": false,
+              "coverage": true,
+              "coverageReporters": [
+                "text",
+                "html",
+                "json-summary"
+              ],
+              "reporters": [
+                "default",
+                [
+                  "junit",
+                  {
+                    "outputFile": "reports/frontend-junit.xml"
+                  }
+                ]
+              ]
+            }
+          }
         }
       }
     }

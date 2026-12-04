@@ -25,6 +25,63 @@ button {
   gap: 32px;
 }
 
+.ai-key-warning {
+  position: relative;
+  z-index: 4;
+  padding: 9px 34px;
+  border-bottom: 1px solid var(--warning-border);
+  background: var(--warning-soft);
+  color: var(--warning);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 12px;
+}
+
+.ai-key-warning-icon {
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  display: inline-grid;
+  place-items: center;
+  background: var(--warning);
+  color: var(--on-dark);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.ai-key-warning-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.ai-key-warning-text strong {
+  margin-right: 4px;
+  color: var(--ink);
+}
+
+.ai-key-warning-detail {
+  color: var(--warning);
+}
+
+.ai-key-warning-action {
+  flex: none;
+  min-height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--warning);
+  border-radius: 7px;
+  background: var(--warning);
+  color: var(--on-dark);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.ai-key-warning-action-short {
+  display: none;
+}
+
 .breadcrumbs,
 .tablet-crumb {
   display: flex;
@@ -198,8 +255,10 @@ button {
       color: var(--muted);
     }
 
-    &::-webkit-search-cancel-button {
-      cursor: pointer;
+    &::-webkit-search-cancel-button,
+    &::-webkit-search-decoration {
+      -webkit-appearance: none;
+      appearance: none;
     }
   }
 }
@@ -207,6 +266,36 @@ button {
 .header-search {
   width: 252px;
   height: 34px;
+}
+
+.search-clear {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  border-radius: 5px;
+  display: grid;
+  place-items: center;
+  color: var(--muted-alt);
+  transition:
+    background-color 140ms ease,
+    color 140ms ease,
+    transform 140ms ease;
+}
+
+.search-clear svg {
+  width: 12px;
+  height: 12px;
+}
+
+.search-clear:hover {
+  background: var(--brand-soft);
+  color: var(--brand);
+  transform: rotate(90deg);
+}
+
+.search-clear:active {
+  background: var(--brand-softer);
+  transform: rotate(90deg) scale(0.9);
 }
 
 .search-submit {
@@ -321,6 +410,53 @@ button {
     border-color 180ms ease,
     color 180ms ease,
     transform 180ms ease;
+}
+
+.account-menu-link {
+  width: 100%;
+  min-height: 38px;
+  padding: 0 10px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--muted-strong);
+  font-size: 12px;
+  font-weight: 600;
+  text-align: left;
+  text-decoration: none;
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease,
+    transform 180ms ease;
+}
+
+.account-menu-link:hover {
+  border-color: var(--brand-border);
+  background: var(--brand-soft);
+  color: var(--brand);
+  transform: translateY(-2px);
+}
+
+.account-menu-link:active {
+  border-color: var(--brand-border-strong);
+  background: var(--brand-softer);
+  color: var(--brand);
+  transform: translateY(0) scale(0.97);
+}
+
+.settings-icon {
+  transition: transform 180ms ease;
+}
+
+.account-menu-link:hover .settings-icon {
+  transform: translateX(3px);
+}
+
+.account-menu-link:active .settings-icon {
+  transform: translateX(1px);
 }
 
 .account-menu-item:hover {
@@ -495,6 +631,10 @@ button {
     gap: 14px;
   }
 
+  .ai-key-warning {
+    padding: 9px 28px;
+  }
+
   .breadcrumbs,
   .header-search {
     display: none;
@@ -519,7 +659,7 @@ button {
   .tablet-search-results {
     display: block;
     position: absolute;
-    top: 142px;
+    top: calc(100% + 62px);
     left: 0;
     right: 0;
     border-bottom: 1px solid var(--border);
@@ -599,6 +739,38 @@ button {
     font-size: 13px;
   }
 
+  .ai-key-warning {
+    height: 56px;
+    padding: 0 20px;
+    gap: 10px;
+  }
+
+  .ai-key-warning-detail {
+    display: none;
+  }
+
+  .ai-key-warning-action {
+    min-height: 36px;
+    padding: 0 14px;
+    font-size: 12px;
+  }
+
+  .ai-key-warning-action-full {
+    display: none;
+  }
+
+  .ai-key-warning-action-short {
+    display: inline;
+  }
+
+  .header-root.has-ai-key-warning .mobile-search {
+    top: 188px;
+  }
+
+  .header-root.has-ai-key-warning .mobile-search-results {
+    top: 242px;
+  }
+
   .account-sheet {
     position: fixed;
     left: 0;
@@ -616,6 +788,11 @@ button {
   }
 
   .account-menu-item {
+    min-height: 48px;
+    font-size: 13px;
+  }
+
+  .account-menu-link {
     min-height: 48px;
     font-size: 13px;
   }

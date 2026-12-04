@@ -43,7 +43,7 @@ export class QuizzesController {
     summary:
       'Generate a typed quiz using the configured OpenAI-compatible provider',
     description:
-      'Requires owned READY extracted text and configured LLM_MODEL/LLM_API_KEY. Uses the LLM_BASE_URL OpenAI-compatible Chat Completions API with JSON mode and local schema validation. LLM_TIMEOUT_MS, LLM_MAX_CONTEXT_CHARS (including instructions/schema), and LLM_MAX_OUTPUT_TOKENS bound requests. Runs synchronously; poll material jobs for status. No automatic retries, provider fallback or partial publication.',
+      'Requires owned READY extracted text and the current user?s OpenAI API key/model saved in Settings. Uses the official OpenAI Chat Completions API with JSON mode and local schema validation. LLM_TIMEOUT_MS, LLM_MAX_CONTEXT_CHARS (including instructions/schema), and LLM_MAX_OUTPUT_TOKENS bound requests. Runs synchronously; poll material jobs for status. No automatic retries, provider fallback or partial publication.',
     params: ['materialId'],
     body: generateQuizSchema,
     status: 201,

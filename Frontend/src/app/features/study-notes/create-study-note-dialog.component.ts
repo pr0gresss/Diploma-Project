@@ -60,10 +60,9 @@ export class CreateStudyNoteDialogComponent {
     materialId: ['', Validators.required],
   });
 
-  private readonly activeWorkspaceId = toSignal(
-    this.form.controls.workspaceId.valueChanges,
-    { initialValue: '' },
-  );
+  private readonly activeWorkspaceId = toSignal(this.form.controls.workspaceId.valueChanges, {
+    initialValue: '',
+  });
   readonly availableFiles = computed(() =>
     this.files().filter((file) => file.workspaceId === this.activeWorkspaceId()),
   );

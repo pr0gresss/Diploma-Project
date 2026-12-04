@@ -167,6 +167,20 @@ export const progressResponse = pageResponse(quizProgressResponse).extend({
 });
 
 export const resourceSchemas = {
+  AiSettings: z.object({
+    configured: z.boolean(),
+    keyLast4: z.string().nullable(),
+    model: z.string().nullable(),
+    updatedAt: z.string().nullable(),
+  }),
+  AiModels: z.object({
+    models: z
+      .array(z.string())
+      .describe(
+        'OpenAI text/chat model ids available to the key, newest first.',
+      ),
+  }),
+  AiTest: z.object({ success: z.boolean() }),
   User: userResponse,
   AuthSession: sessionResponse,
   Workspace: workspaceResponse,

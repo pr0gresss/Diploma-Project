@@ -35,5 +35,21 @@ Generation controls are disabled while busy. Leaving the page cancels the fronte
 
 Results can be opened using attemptId in the query string; a result from another quiz is rejected. The client does not grade answers locally.
 
-See the [detailed draft flow](plan/quiz-completion-flow-plan.md).
+See [frontend architecture](architecture.md) and [testing](testing.md) for draft persistence and verification.
 
+
+## Configure OpenAI
+
+Open Settings from the sidebar/account menu. Saved settings load first, followed by the saved-key text catalog. Entering a new key and leaving the field fetches models without saving. Choose a model and Save; use Test connection explicitly for a small billable inference call. Cancel discards edits, and Remove deletes the stored credential. See [full flow](AI_SETTINGS.md).
+
+## Assistant scope
+
+The application has document/generation/quiz workflows, not a conversational chat
+interface or message history. Loading, extraction and busy/error states are shown
+for those workflows. Current source includes a workspace Generate notes dialog:
+select READY files, generate sequentially, retry remaining files after partial
+failure, then open the saved note/list. Runtime verification of that newer flow
+is pending. Manual creation/editing and the editor's static AI suggestion are
+separate from provider generation. See the
+[assistant guide and limitations](../AI/README.md) and
+[illustrative interaction scenarios](../AI/SCENARIOS.md).

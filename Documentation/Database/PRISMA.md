@@ -6,6 +6,11 @@ indexes, generated columns, triggers and the progress view).
 
 ## Workflow
 
+This workflow targets the canonical local/Compose migration history. The
+[Heroku profile](../Deployment/HEROKU.md) derives separate SQL without local
+role-creation grants and validates its own checksums. Original migrations remain
+unchanged. Do not run these commands against a database using the other profile.
+
 ```bash
 npm run prisma:migrate          # prisma migrate deploy
 npm run prisma:migrate:status   # prisma migrate status
@@ -20,9 +25,9 @@ reset the database.
 
 ## Model notes
 
-- **11 tables**: `users`, `workspaces`, `materials`, `processing_jobs`,
+- **13 tables**: `users`, `workspaces`, `materials`, `processing_jobs`,
   `study_guides`, `quizzes`, `quiz_questions`, `question_options`,
-  `quiz_attempts`, `quiz_attempt_answers`, `quiz_attempt_answer_selections`.
+  `quiz_attempts`, `quiz_attempt_answers`, `quiz_attempt_answer_selections`, `quiz_drafts`, `user_openai_settings`.
 - **`v_user_quiz_progress`** is a read-only view. Query it with raw SQL through
   Prisma (`$queryRaw`) or from reporting code; it has no Prisma model.
 - **`materials.processing_status`** tracks extraction only. AI generation
@@ -65,3 +70,7 @@ ORDER BY last_completed_at DESC;
 - The data dictionary, logical schema, integrity rules, transaction patterns and
   access-control setup are in
   [Database design](DATABASE.md).
+
+## Study-note generation gate
+
+Migration 20261203220000_guide_generation_guard adds a partial unique index for one QUEUED/RUNNING GENERATE_GUIDE job per material. The existing job enum/table is reused; guide metadata and job success are published in one transaction. See [backend lifecycle](../Backend/AI/STUDY_NOTE_GENERATION.md).

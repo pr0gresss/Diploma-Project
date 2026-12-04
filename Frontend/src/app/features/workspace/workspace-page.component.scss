@@ -222,7 +222,8 @@ button {
   flex-direction: column;
   gap: 17px;
 }
-.quiz-tool {
+.quiz-tool,
+.notes-tool {
   position: relative;
 }
 @media (min-width: 1100px) {
@@ -234,8 +235,6 @@ button {
   }
   .studio-column {
     order: 0;
-  }
-  .quiz-tool {
     position: sticky;
     top: 24px;
     z-index: 1;
@@ -284,20 +283,24 @@ button {
     width: auto !important;
     margin: 0 !important;
   }
-  .quiz-tool {
+  .quiz-tool,
+  .notes-tool {
     height: auto !important;
     display: flex !important;
     flex-direction: column;
     align-items: stretch;
     gap: 10px;
   }
-  .quiz-tool .tool-body {
+  .quiz-tool .tool-body,
+  .notes-tool .tool-body {
     width: 100%;
   }
-  .quiz-tool .tool-body strong {
+  .quiz-tool .tool-body strong,
+  .notes-tool .tool-body strong {
     margin-top: 0 !important;
   }
-  .quiz-tool .tool-action {
+  .quiz-tool .tool-action,
+  .notes-tool .tool-action {
     position: static;
     left: auto;
     right: auto;
@@ -415,7 +418,8 @@ button {
     font-size: 12px !important;
     font-weight: 600;
   }
-  .quiz-tool {
+  .quiz-tool,
+  .notes-tool {
     height: auto !important;
     min-height: 0 !important;
     display: flex !important;
@@ -424,15 +428,18 @@ button {
     gap: 10px;
   }
 
-  .quiz-tool .tool-body {
+  .quiz-tool .tool-body,
+  .notes-tool .tool-body {
     width: 100%;
   }
 
-  .quiz-tool .tool-body strong {
+  .quiz-tool .tool-body strong,
+  .notes-tool .tool-body strong {
     margin-top: 0 !important;
   }
 
-  .quiz-tool .tool-action {
+  .quiz-tool .tool-action,
+  .notes-tool .tool-action {
     position: static;
     left: auto;
     right: auto;

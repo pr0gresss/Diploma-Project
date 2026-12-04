@@ -68,6 +68,10 @@
   --error-soft: #fbf0ec;
   --error-border: #e4b8aa;
 
+  --warning: #7c6127;
+  --warning-soft: #fbf5e4;
+  --warning-border: #e6d4a5;
+
   --pdf-bg: #f8ebe7;
   --pdf-ink: #8a4f3b;
   --doc-bg: #eaf0f7;
@@ -95,10 +99,6 @@ html,
 body {
   min-height: 100%;
   margin: 0;
-}
-
-html {
-  scrollbar-gutter: stable;
 }
 
 body {

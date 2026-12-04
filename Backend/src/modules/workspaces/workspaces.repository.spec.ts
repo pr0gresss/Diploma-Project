@@ -8,15 +8,13 @@ describe('Workspace deletion coordination', () => {
       $queryRaw: vi.fn().mockResolvedValue([{ id: 'workspace' }]),
       processingJob: { count: vi.fn().mockResolvedValue(running) },
       material: {
-        findMany: vi
-          .fn()
-          .mockResolvedValue([
-            {
-              storageKey: 'original',
-              extractedTextKey: 'text',
-              studyGuides: [],
-            },
-          ]),
+        findMany: vi.fn().mockResolvedValue([
+          {
+            storageKey: 'original',
+            extractedTextKey: 'text',
+            studyGuides: [],
+          },
+        ]),
       },
       workspace: { delete: vi.fn() },
     };

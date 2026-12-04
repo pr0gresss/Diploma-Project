@@ -99,9 +99,10 @@ check HTTP status first. Authentication 401 responses include a Bearer
 | 500 | Unexpected server failure |
 | 503 | Object storage unavailable |
 
-OAuth generation can also return 503 with `errorCode: ai_unavailable` for
-disabled/missing consent, exhausted plan allowance, an unavailable model or an
-invalid/incomplete provider response. See [OpenAI OAuth setup](../../AI/OPENAI_OAUTH.md).
+OpenAI settings, model listing and generation can return 503 with errorCode
+ai_unavailable and a sanitized details.reason: key_missing, key_invalid,
+model_access, quota_exhausted, rate_limited or unavailable. Provider failures do
+not expire the application's session. See [OpenAI setup](../../AI/LLM_CONFIGURATION.md).
 
 Processing-job claiming and completion/failure are internal methods, not
 endpoints. Clients cannot mark a material READY or write grading results.

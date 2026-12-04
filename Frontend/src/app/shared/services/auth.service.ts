@@ -1,12 +1,7 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { Observable, tap } from 'rxjs';
 
-import {
-  AuthSession,
-  AuthUser,
-  RegisterRequest,
-  SignInRequest,
-} from './api.models';
+import { AuthSession, AuthUser, RegisterRequest, SignInRequest } from './api.models';
 import { AuthRepository } from './repositories/auth.repository';
 
 const TOKEN_KEY = 'ai-study.accessToken';
