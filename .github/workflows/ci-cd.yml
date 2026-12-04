@@ -27,7 +27,7 @@ on:
   workflow_dispatch:
     inputs:
       deploy:
-        description: Deploy validated images to Heroku
+        description: Deploy CI-validated revision to Heroku
         type: boolean
         default: false
 
@@ -283,7 +283,7 @@ jobs:
           target: ${{ matrix.target }}
           platforms: linux/amd64
           push: false
-          load: ${{ matrix.image == 'heroku-tika' || github.ref == 'refs/heads/main' || inputs.deploy == true }}
+          load: ${{ matrix.image == 'heroku-tika' }}
           provenance: false
           sbom: false
           tags: diploma/${{ matrix.image }}:${{ github.sha }}
@@ -292,23 +292,6 @@ jobs:
       - name: Verify Tika container startup and authentication
         if: matrix.image == 'heroku-tika'
         run: node CI/heroku/tika-container-smoke.mjs diploma/${{ matrix.image }}:${{ github.sha }}
-      - name: Save validated image
-        if: >-
-          (github.event_name == 'push' && github.ref == 'refs/heads/main' ||
-          github.event_name == 'workflow_dispatch' && inputs.deploy &&
-          (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/feature/deployment')) &&
-          (startsWith(matrix.image, 'heroku-') || matrix.image == 'frontend-web')
-        run: docker save diploma/${{ matrix.image }}:${{ github.sha }} -o /tmp/${{ matrix.image }}.tar
-      - uses: actions/upload-artifact@v6
-        if: >-
-          (github.event_name == 'push' && github.ref == 'refs/heads/main' ||
-          github.event_name == 'workflow_dispatch' && inputs.deploy &&
-          (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/feature/deployment')) &&
-          (startsWith(matrix.image, 'heroku-') || matrix.image == 'frontend-web')
-        with:
-          name: image-${{ matrix.image }}
-          path: /tmp/${{ matrix.image }}.tar
-          retention-days: 1
 
   deploy:
     needs: images
@@ -317,7 +300,7 @@ jobs:
       github.event_name == 'workflow_dispatch' && inputs.deploy &&
       (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/feature/deployment')
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 90
     environment: production
     concurrency:
       group: heroku-production
@@ -336,19 +319,10 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: '24'
-      - uses: actions/download-artifact@v7
-        with:
-          pattern: image-*
-          path: /tmp/deploy-images
-          merge-multiple: true
-      - name: Load validated images
-        run: |
-          for image in /tmp/deploy-images/*.tar; do
-            docker load -i "$image"
-          done
+      - uses: docker/setup-buildx-action@v4
       - name: Registry login
-        run: echo "$HEROKU_API_KEY" | docker login registry.heroku.com --username _ --password-stdin
-      - name: Deploy and verify
+        run: printf '%s' "$HEROKU_API_KEY" | docker login registry.heroku.com --username _ --password-stdin
+      - name: Build, push, release and verify
         run: node CI/heroku/deploy.mjs
       - name: Remove registry credentials
         if: always()

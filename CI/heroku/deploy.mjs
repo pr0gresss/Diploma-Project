@@ -1,7 +1,8 @@
 import { spawnSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
 import { resolve } from "node:path";
-import { appendFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { appendFileSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { setTimeout as delay } from "node:timers/promises";
 export async function deploy({
   run = spawnSync,
@@ -53,10 +54,6 @@ export async function deploy({
   function summary(message) {
     if (env.GITHUB_STEP_SUMMARY)
       appendFileSync(env.GITHUB_STEP_SUMMARY, message + "\n");
-  }
-  function docker(args) {
-    const result = run("docker", args, { stdio: "inherit" });
-    if (result.status !== 0) throw new Error("Docker operation failed");
   }
   async function api(path, method = "GET", body) {
     const response = await request(`https://api.heroku.com${path}`, {
@@ -119,33 +116,39 @@ export async function deploy({
     summary(`Previous ${app}: ${previous[app] ? `v${previous[app]}` : "none"}`);
   }
   const matrix = [
-    ["heroku-tika", apps[2], "web"],
-    ["heroku-backend-web", apps[0], "web"],
-    ["heroku-backend-migrate", apps[0], "release"],
-    ["frontend-web", apps[1], "web"],
+    ["tika", "CI/heroku/tika.Dockerfile", "runtime", apps[2], "web"],
+    ["backend", "CI/heroku/backend.Dockerfile", "runtime", apps[0], "web"],
+    ["migrations", "CI/heroku/backend.Dockerfile", "migrate", apps[0], "release"],
+    ["frontend", "CI/frontend.Dockerfile", "runtime", apps[1], "web"],
   ];
   const ids = {};
-  for (const [image, app, type] of matrix) {
-    const local = `diploma/${image}:${env.GITHUB_SHA}`;
-    const inspect = run("docker", ["inspect", local, "--format", "{{.Id}}"], {
-      encoding: "utf8",
-    });
-    if (inspect.status !== 0) throw new Error("Missing validated image");
-    ids[`${app}/${type}`] = inspect.stdout.trim();
-    docker(["tag", local, `registry.heroku.com/${app}/${type}`]);
-    docker(["push", `registry.heroku.com/${app}/${type}`]);
-    const manifest = run(
-      "docker",
-      ["manifest", "inspect", `registry.heroku.com/${app}/${type}`],
-      { encoding: "utf8" },
-    );
-    if (
-      manifest.status !== 0 ||
-      JSON.parse(manifest.stdout).mediaType !==
-        "application/vnd.docker.distribution.manifest.v2+json"
-    )
-      throw new Error("Unsupported registry manifest");
-    summary(`${image}: ${inspect.stdout.trim()}`);
+  const metadataDir = mkdtempSync(resolve(tmpdir(), "heroku-build-"));
+  try {
+    for (const [image, file, target, app, type] of matrix) {
+      const metadataFile = resolve(metadataDir, `${image}.json`);
+      summary(`Building and uploading ${image} to ${app}/${type} as Docker Schema 2`);
+      const uploaded = run("docker", [
+        "buildx", "build", "--platform", "linux/amd64",
+        "--provenance=false", "--sbom=false",
+        "--file", file, "--target", target,
+        "--tag", `registry.heroku.com/${app}/${type}`,
+        "--output=type=registry,oci-mediatypes=false,compression=gzip",
+        "--metadata-file", metadataFile, ".",
+      ], { stdio: "inherit" });
+      if (uploaded.status !== 0)
+        throw new Error(`Docker operation failed: Buildx upload for ${image}`);
+      const metadata = JSON.parse(readFileSync(metadataFile, "utf8"));
+      if (metadata["containerimage.descriptor"]?.mediaType !==
+          "application/vnd.docker.distribution.manifest.v2+json")
+        throw new Error(`Unsupported exported manifest for ${image}`);
+      const id = metadata["containerimage.config.digest"];
+      if (!/^sha256:[a-f0-9]{64}$/.test(id ?? ""))
+        throw new Error(`Missing image config digest for ${image}`);
+      ids[`${app}/${type}`] = id;
+      summary(`${image}: ${id}`);
+    }
+  } finally {
+    rmSync(metadataDir, { recursive: true, force: true });
   }
   async function release(app, types) {
     summary(`Starting release: ${app}`);
@@ -219,7 +222,7 @@ if (
   } catch (error) {
     if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `Deployment failed: ${error.message}. No automatic rollback performed.\n`);
     console.error(
-      "Deployment failed; inspect completed stages in the summary. No automatic rollback was performed.",
+      `Deployment failed: ${error.message}. No automatic rollback was performed.`,
     );
     process.exitCode = 1;
   }
