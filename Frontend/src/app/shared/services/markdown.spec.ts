@@ -17,7 +17,7 @@ const guide = (content: string): StudyGuideContent => ({
   createdAt: '2026-11-24T10:00:00.000Z',
 });
 
-function editorFrom(markdown: string, title: string): HTMLDivElement {
+function editorFrom(markdown: string, _title: string): HTMLDivElement {
   const editor = document.createElement('div');
   const paper = document.createElement('div');
   paper.className = 'note-paper';
