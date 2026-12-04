@@ -283,7 +283,7 @@ jobs:
           target: ${{ matrix.target }}
           platforms: linux/amd64
           push: false
-          load: ${{ matrix.image == 'heroku-tika' || github.ref == 'refs/heads/main' || inputs.deploy }}
+          load: ${{ matrix.image == 'heroku-tika' || github.ref == 'refs/heads/main' || inputs.deploy == true }}
           provenance: false
           sbom: false
           tags: diploma/${{ matrix.image }}:${{ github.sha }}
