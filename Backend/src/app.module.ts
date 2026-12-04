@@ -4,8 +4,10 @@ import { AiSettingsController } from './modules/ai-settings/ai-settings.controll
 import { AiCompletionsModule } from './infrastructure/ai/ai.module.js';
 import { Module, StandardSchemaValidationPipe } from '@nestjs/common';
 import { APP_FILTER, APP_PIPE } from '@nestjs/core';
-import { ConfigModule } from '@nestjs/config';
+import { ConfigModule, ConfigService } from '@nestjs/config';
+import { Pool } from 'pg';
 import { AppController } from './app.controller.js';
+import { HealthController, HEALTH_POOL } from './health.controller.js';
 import { AppService } from './app.service.js';
 import { validateEnvironment } from './config/environment.js';
 import { StorageModule } from './infrastructure/storage/storage.module.js';
@@ -43,8 +45,21 @@ import { ValidationError } from './common/errors/index.js';
     AttemptsModule,
     ProgressModule,
   ],
-  controllers: [AppController, AiSettingsController],
+  controllers: [AppController, AiSettingsController, HealthController],
   providers: [
+    {
+      provide: HEALTH_POOL,
+      inject: [ConfigService],
+      useFactory: (config: ConfigService) =>
+        new Pool({
+          connectionString: config.getOrThrow<string>('DATABASE_URL'),
+          max: 1,
+          connectionTimeoutMillis: 1000,
+          query_timeout: 2000,
+          idleTimeoutMillis: 1000,
+          allowExitOnIdle: true,
+        }),
+    },
     AppService,
     { provide: APP_FILTER, useClass: ApplicationErrorFilter },
     {

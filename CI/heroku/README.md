@@ -1,5 +1,11 @@
 # Heroku Container Registry deployment
 
+Automatic main deployments and explicit manual deployment are now implemented.
+See [GitHub environment setup](../../Documentation/Deployment/AUTOMATION.md).
+The manual commands here remain available for first-image/dyno bootstrap and
+operator recovery. CI now exports validated images for the serialized deploy job;
+older statements below that CI never deploys are superseded.
+
 This profile uses three Cedar-generation Heroku apps (frontend, backend, Tika),
 a Heroku Postgres add-on on the backend, and Cloudflare R2 object storage.
 Local `docker-compose.yml`, `CI/backend.Dockerfile`, and canonical Prisma

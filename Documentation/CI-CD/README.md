@@ -1,5 +1,10 @@
 # Continuous integration
 
+The workflow now also automates Heroku releases after green main pushes, or
+explicit manual deployment from main/feature/deployment. See
+[production environment setup and rollout](../Deployment/AUTOMATION.md).
+The historical validation-only description below predates this deployment stage.
+
 The [CI workflow](../../.github/workflows/ci-cd.yml) implements the non-deployment
 portion of [the CI/CD plan](../../CI/PLANS/CI-CD-PLAN.md).
 

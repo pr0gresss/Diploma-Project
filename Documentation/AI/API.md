@@ -3,7 +3,7 @@
 Canonical contract: [generated OpenAPI](../Backend/API/reference/openapi.json),
 [endpoint list](../Backend/API/reference/endpoints.md), and
 [authentication/errors](../Backend/API/reference/authentication-and-errors.md).
-The specification currently describes 46 operations across the whole application.
+The specification currently describes 47 operations across the whole application.
 This guide covers the AI workflow; it does not replace generated schemas.
 
 Use direct backend paths below (local origin http://localhost:3000). Through the

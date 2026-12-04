@@ -646,6 +646,26 @@
         ]
       }
     },
+    "/health": {
+      "get": {
+        "description": "Public readiness probe with a bounded database query. No private diagnostic details.",
+        "operationId": "getHealth",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Ready"
+          },
+          "503": {
+            "description": "Unavailable"
+          }
+        },
+        "security": [],
+        "summary": "Database readiness",
+        "tags": [
+          "System"
+        ]
+      }
+    },
     "/me": {
       "get": {
         "description": "Read the current account profile",

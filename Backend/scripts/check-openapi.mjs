@@ -47,9 +47,14 @@ const user = {
 app.get(UsersRepository).findById = async (id) =>
   id === user.id ? user : null;
 setupOpenApi(app);
+const { HEALTH_POOL } = await import('../dist/health.controller.js');
+app.get(HEALTH_POOL).query = async () => ({rows:[{value:1}]});
 try {
   await app.listen(0, '127.0.0.1');
   const base = await app.getUrl();
+  const ready = await fetch(`${base}/health`);
+  assert.equal(ready.status, 200);
+  assert.deepEqual(await ready.json(), { status: 'ok' });
   const documentResponse = await fetch(`${base}/docs-json`);
   assert.equal(documentResponse.status, 200);
   const document = await documentResponse.json();
@@ -59,7 +64,7 @@ try {
       .filter((method) => item[method])
       .map((method) => ({ path, method, ...item[method] })),
   );
-  assert.equal(operations.length, 46);
+  assert.equal(operations.length, 47);
   for (const field of ['apiKey', 'ciphertext', 'nonce', 'tag']) {
     assert.ok(!(field in document.components.schemas.AiSettings.properties));
   }
@@ -76,7 +81,7 @@ try {
     assert.ok(operation.summary);
     assert.ok(operation.description);
     assert.ok(operation.tags?.length);
-    if (operation.path.startsWith('/auth/'))
+    if (operation.path.startsWith('/auth/') || operation.path === '/health')
       assert.deepEqual(operation.security, []);
     else assert.deepEqual(operation.security, [{ bearerAuth: [] }]);
   }

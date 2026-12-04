@@ -1,5 +1,9 @@
 # Heroku deployment profile
 
+For the newly implemented GitHub Actions release path, use
+[automated deployment setup](AUTOMATION.md). The commands below remain the manual
+operator alternative; older statements that CI has no deployment job are superseded.
+
 Status: build recipes and tests implemented; live deployment, DNS/TLS and
 end-to-end production behavior are not verified. Container Registry uses
 Cedar-generation apps. Local Compose is retained for local deployment.

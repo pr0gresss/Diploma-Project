@@ -3,7 +3,7 @@
 This is the reference for the **implemented HTTP API**, not a proposed contract.
 Specification release: **2.0.0**, using **OpenAPI 3.0.0**.
 
-The API exposes 46 operations across authentication, profiles, AI settings, workspaces,
+The API exposes 47 operations across authentication, profiles, AI settings, workspaces,
 materials, processing jobs, guides, quizzes, attempts and progress. Registration
 and sign-in are public; all other controller operations require a bearer JWT.
 Worker mutation methods remain internal.

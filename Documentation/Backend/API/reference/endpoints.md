@@ -13,6 +13,7 @@ Generated from controller decorators. Do not edit manually; run `npm run docs:ge
 | GET | `/me/ai-settings/models` | `listAiModels` | Bearer JWT |
 | POST | `/me/ai-settings/models` | `listAiModelsForKey` | Bearer JWT |
 | POST | `/me/ai-settings/test` | `testAiSettings` | Bearer JWT |
+| GET | `/health` | `getHealth` | Public |
 | GET | `/me` | `getMyProfile` | Bearer JWT |
 | POST | `/auth/register` | `registerAccount` | Public |
 | POST | `/auth/sign-in` | `signIn` | Public |
@@ -579,6 +580,34 @@ Content-Type: `application/json`.
   "errorCode": "storage_error"
 }
 ```
+
+## GET /health
+
+**Database readiness**
+
+Public readiness probe with a bounded database query. No private diagnostic details.
+
+Operation ID: `getHealth`.
+
+### Parameters
+
+| Location | Name | Required | Type |
+| --- | --- | --- | --- |
+| — | None | — | — |
+
+### Sample request
+
+Use `BASE_URL=http://localhost:3000` and a real access token. UUIDs below are illustrative; replace them with IDs returned by the API.
+
+```sh
+curl -i -X GET "$BASE_URL/health"
+```
+
+### Responses
+
+#### 200 — Ready
+
+#### 503 — Unavailable
 
 ## GET /me
 
