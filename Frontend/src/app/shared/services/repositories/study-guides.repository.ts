@@ -5,6 +5,7 @@ import { Observable } from 'rxjs';
 import { API_BASE_URL } from '../api.config';
 import {
   CreateStudyGuideRequest,
+  GenerateStudyGuideRequest,
   PageParams,
   StudyGuide,
   StudyGuideContent,
@@ -27,6 +28,16 @@ export class StudyGuidesRepository {
   createStudyGuide(materialId: string, request: CreateStudyGuideRequest): Observable<StudyGuide> {
     return this.http.post<StudyGuide>(
       `${this.baseUrl}/materials/${materialId}/study-guides`,
+      request,
+    );
+  }
+
+  generateStudyGuide(
+    materialId: string,
+    request: GenerateStudyGuideRequest = {},
+  ): Observable<StudyGuide> {
+    return this.http.post<StudyGuide>(
+      `${this.baseUrl}/materials/${materialId}/study-guides/generate`,
       request,
     );
   }

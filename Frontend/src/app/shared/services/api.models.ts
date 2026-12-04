@@ -130,6 +130,10 @@ export interface CreateStudyGuideRequest {
   content: string;
 }
 
+export interface GenerateStudyGuideRequest {
+  displayName?: string;
+}
+
 export interface UpdateStudyGuideContentRequest {
   content: string;
 }

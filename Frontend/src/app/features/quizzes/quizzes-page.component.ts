@@ -22,6 +22,7 @@ import { QuizzesService } from '../../shared/services/quizzes.service';
 import { PlatformState } from '../../shared/layout/platform-state.service';
 import { IconComponent } from '../../shared/icon/icon.component';
 import { WorkspaceTabsComponent } from '../../shared/components/workspace-tabs.component';
+import { LoaderComponent } from '../../shared/components/loader.component';
 import type { QuizSummary } from '../../shared/models';
 
 type QuizFilter = 'all' | 'in-progress';
@@ -33,6 +34,7 @@ type QuizFilter = 'all' | 'in-progress';
     RouterLink,
     IconComponent,
     WorkspaceTabsComponent,
+    LoaderComponent,
     GenerateQuizDialogComponent,
     DeleteQuizDialogComponent,
   ],
@@ -57,6 +59,7 @@ export class QuizzesPageComponent {
   readonly deleteQuizError = signal('');
 
   readonly filter = signal<QuizFilter>('all');
+  readonly loading = signal(true);
 
   readonly quizzes = signal<QuizSummary[]>([]);
   readonly materials = signal<Material[]>([]);
@@ -90,6 +93,7 @@ export class QuizzesPageComponent {
     effect(() => {
       const workspaceId = this.workspaceId();
       this.loadSubscription?.unsubscribe();
+      this.loading.set(true);
 
       const overview$ = workspaceId ? this.overview.load(workspaceId) : this.overview.loadAll();
       this.loadSubscription = overview$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
@@ -110,12 +114,14 @@ export class QuizzesPageComponent {
               ),
             ),
           );
+          this.loading.set(false);
         },
         error: () => {
           this.quizzes.set([]);
           this.materials.set([]);
           this.guidesCount.set(0);
           this.progressReport.set(null);
+          this.loading.set(false);
         },
       });
     });

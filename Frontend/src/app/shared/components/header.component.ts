@@ -44,6 +44,7 @@ export class HeaderComponent {
   readonly userEmail = input('');
   readonly workspaces = input<readonly SidePanelWorkspace[]>([]);
   readonly selectedWorkspaceId = input<string | null>(null);
+  readonly showAiKeyWarning = input(false);
 
   readonly searchToggle = output<void>();
   readonly menuToggle = output<void>();

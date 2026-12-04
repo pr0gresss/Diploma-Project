@@ -33,6 +33,7 @@ export class SettingsDialogComponent {
   readonly submitted = signal(false);
   readonly modelOptions = this.store.models;
   readonly busy = signal(true);
+  readonly loadingModels = signal(false);
   readonly feedback = signal('');
   readonly loadFailed = signal(false);
   private keyRevision = 0;
@@ -68,6 +69,8 @@ export class SettingsDialogComponent {
       await this.store.load();
       if (this.destroyed) return;
       if (this.store.configured()) {
+        this.loadingModels.set(true);
+        this.form.controls.model.setValue('');
         try {
           await this.store.loadModels();
           if (this.destroyed) return;
@@ -76,6 +79,8 @@ export class SettingsDialogComponent {
           this.feedback.set(
             'Could not load text models. Check your key or reopen Settings to retry.',
           );
+        } finally {
+          this.loadingModels.set(false);
         }
       }
       this.form.controls.model.setValue(
@@ -97,6 +102,8 @@ export class SettingsDialogComponent {
       return;
     }
     this.busy.set(true);
+    this.loadingModels.set(true);
+    this.form.controls.model.setValue('');
     this.feedback.set('');
     try {
       await this.store.loadModels(typedKey || undefined);
@@ -110,10 +117,12 @@ export class SettingsDialogComponent {
         this.store.models().length ? 'Models loaded.' : 'No text models are available to this key.',
       );
     } catch (error) {
+      this.form.controls.model.setValue(this.store.model());
       this.feedback.set(
         this.errorMessage(error, 'Could not load models. Check the key and try again.'),
       );
     } finally {
+      this.loadingModels.set(false);
       this.busy.set(false);
     }
   }

@@ -110,6 +110,7 @@ export class StudyNotesPageComponent {
 
   readonly materials = signal<Material[]>([]);
   readonly guides = signal<StudyGuide[]>([]);
+  readonly quizzesCount = signal(0);
   readonly guideQuery = signal('');
   readonly filteredGuides = computed(() => {
     const query = this.guideQuery().trim().toLowerCase();
@@ -152,6 +153,7 @@ export class StudyNotesPageComponent {
       this.renameSubscription?.unsubscribe();
       this.materials.set([]);
       this.guides.set([]);
+      this.quizzesCount.set(0);
       this.activeMaterialId.set(null);
       this.renaming.set(false);
       this.renameValue.set('');
@@ -165,6 +167,7 @@ export class StudyNotesPageComponent {
         next: (overview) => {
           this.materials.set(overview.materials);
           this.guides.set(overview.guides);
+          this.quizzesCount.set(overview.quizzes.length);
 
           if (!requestedGuideId) {
             this.note.set(emptyNote());

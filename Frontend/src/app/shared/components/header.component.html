@@ -1,4 +1,4 @@
-<div class="header-root">
+<div class="header-root" [class.has-ai-key-warning]="showAiKeyWarning()">
   @if (searchOpen()) {
     <button
       type="button"
@@ -420,6 +420,20 @@
       <span class="subbar-view">{{ sectionLabel() || 'Files' }}</span>
     }
   </header>
+
+  @if (showAiKeyWarning()) {
+    <div class="ai-key-warning" role="status">
+      <span class="ai-key-warning-icon" aria-hidden="true">!</span>
+      <p class="ai-key-warning-text">
+        <strong>OpenAI API key missing.</strong>
+        <span class="ai-key-warning-detail">Add your key in Settings to generate quizzes.</span>
+      </p>
+      <button type="button" class="ai-key-warning-action" (click)="requestSettings()">
+        <span class="ai-key-warning-action-full">Open settings</span>
+        <span class="ai-key-warning-action-short">Settings</span>
+      </button>
+    </div>
+  }
 
   @if (workspaceMenuOpen()) {
     <button

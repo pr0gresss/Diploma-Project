@@ -22,7 +22,7 @@
     ></button>
   }
 
-  <div class="platform-main">
+  <div class="platform-main" [class.has-ai-key-warning]="showAiKeyWarning()">
     <app-header
       [section]="state.section()"
       [currentLabel]="state.selectedWorkspace().name"
@@ -31,6 +31,7 @@
       [userEmail]="auth.user()?.email ?? ''"
       [workspaces]="state.workspaces()"
       [selectedWorkspaceId]="state.selectedWorkspace().id"
+      [showAiKeyWarning]="showAiKeyWarning()"
       (searchToggle)="state.toggleSearch()"
       (searchResult)="state.openSearchResult($event)"
       (menuToggle)="state.toggleMenu()"

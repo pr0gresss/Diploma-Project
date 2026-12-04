@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, effect, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  computed,
+  effect,
+  inject,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { filter } from 'rxjs';
@@ -22,6 +29,10 @@ import { PlatformState } from './platform-state.service';
 export class PlatformTemplateComponent {
   readonly state = inject(PlatformState);
   readonly auth = inject(AuthService);
+  readonly aiSettings = inject(AiSettingsStore);
+  readonly showAiKeyWarning = computed(
+    () => this.aiSettings.loaded() && !this.aiSettings.configured(),
+  );
 
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
@@ -34,6 +45,7 @@ export class PlatformTemplateComponent {
     });
 
     this.state.loadWorkspaces();
+    void this.aiSettings.load().catch(() => undefined);
     this.syncSection(this.router.url);
     this.router.events
       .pipe(

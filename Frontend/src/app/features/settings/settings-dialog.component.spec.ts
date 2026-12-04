@@ -166,6 +166,27 @@ describe('OpenAI settings dialog', () => {
     expect(repository.save).not.toHaveBeenCalled();
     expect(component.modelOptions().map((m) => m.id)).toEqual(['gpt-4.1-mini', 'gpt-6.2-astra']);
   });
+  it('shows loading text in the model placeholder and disables Save while fetching', async () => {
+    const { fixture, component, repository } = await setup();
+    const pending = new Subject<{ models: string[] }>();
+    repository.models.mockReturnValue(pending);
+    component.form.controls.apiKey.setValue('synthetic-new-key');
+    fixture.detectChanges();
+
+    const loading = component.loadModels();
+    fixture.detectChanges();
+    const select = fixture.nativeElement.querySelector('select');
+    const save = fixture.nativeElement.querySelector('button[type="submit"]');
+    expect(select.selectedOptions[0].textContent).toContain('Loading text models');
+    expect(save.matches(':disabled')).toBe(true);
+
+    pending.next({ models: ['gpt-4.1-mini'] });
+    pending.complete();
+    await loading;
+    fixture.detectChanges();
+    expect(select.selectedOptions[0].textContent).not.toContain('Loading text models');
+    expect(save.matches(':disabled')).toBe(false);
+  });
   it('does not let a closed dialog replace a reopened dialog catalog', async () => {
     const pending = new Subject<typeof status>();
     const { fixture: first, repository } = await setup(status, pending);

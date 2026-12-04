@@ -65,8 +65,27 @@ h2 {
   font-size: 12px;
 }
 
+.saved-status-icon {
+  align-self: center;
+  margin-top: 1px;
+}
+
+.saved-status > span {
+  min-width: 0;
+}
+
 .saved-status strong {
   color: var(--ink);
+}
+
+.dialog-feedback {
+  margin-top: 14px;
+  padding: 9px 11px;
+  border: 1px solid var(--border-alt);
+  border-radius: 8px;
+  background: var(--surface-soft);
+  color: var(--muted-strong);
+  font-size: 12px;
 }
 
 form {
@@ -96,15 +115,34 @@ form {
   outline: none;
   background: var(--surface);
   font-size: 13px;
+  transition:
+    border-color 140ms ease,
+    background-color 140ms ease,
+    box-shadow 140ms ease;
+}
+
+.field input:not([readonly]):not(:disabled):not(.invalid):hover,
+.field select:not(:disabled):hover {
+  border-color: var(--brand-border-strong);
+  background: var(--surface-raised);
 }
 
 .field input:focus,
 .field select:focus {
   border-color: var(--brand);
+  background: var(--surface-raised);
   box-shadow: 0 0 0 3px var(--brand-soft);
 }
 
+.field select {
+  padding-right: 38px;
+  -webkit-appearance: none;
+  appearance: none;
+  cursor: pointer;
+}
+
 .model-row {
+  position: relative;
   display: flex;
   gap: 8px;
 }
@@ -115,10 +153,19 @@ form {
   min-width: 0;
 }
 
-.model-row .btn {
-  height: 42px;
-  flex: none;
-  white-space: nowrap;
+.model-chevron {
+  position: absolute;
+  top: 50%;
+  right: 14px;
+  transform: translateY(-50%);
+  pointer-events: none;
+  opacity: 0.7;
+  transition: opacity 140ms ease;
+}
+
+.model-row:hover .model-chevron,
+.model-row:focus-within .model-chevron {
+  opacity: 1;
 }
 
 .field input.invalid {
@@ -143,6 +190,16 @@ form {
   display: flex;
   justify-content: flex-end;
   gap: 10px;
+}
+
+.key-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.key-actions .btn {
+  flex: 0 0 auto;
 }
 
 .btn {
@@ -193,7 +250,7 @@ form {
     flex-direction: column-reverse;
   }
 
-  .model-row {
+  .key-actions {
     flex-direction: column;
   }
 
@@ -207,4 +264,6 @@ form {
   margin: 0;
   padding: 0;
   min-inline-size: 0;
+  display: grid;
+  gap: 18px;
 }

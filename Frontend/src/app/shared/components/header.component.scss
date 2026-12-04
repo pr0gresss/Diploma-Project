@@ -25,6 +25,63 @@ button {
   gap: 32px;
 }
 
+.ai-key-warning {
+  position: relative;
+  z-index: 4;
+  padding: 9px 34px;
+  border-bottom: 1px solid var(--warning-border);
+  background: var(--warning-soft);
+  color: var(--warning);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 12px;
+}
+
+.ai-key-warning-icon {
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  display: inline-grid;
+  place-items: center;
+  background: var(--warning);
+  color: var(--on-dark);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.ai-key-warning-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.ai-key-warning-text strong {
+  margin-right: 4px;
+  color: var(--ink);
+}
+
+.ai-key-warning-detail {
+  color: var(--warning);
+}
+
+.ai-key-warning-action {
+  flex: none;
+  min-height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--warning);
+  border-radius: 7px;
+  background: var(--warning);
+  color: var(--on-dark);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.ai-key-warning-action-short {
+  display: none;
+}
+
 .breadcrumbs,
 .tablet-crumb {
   display: flex;
@@ -574,6 +631,10 @@ button {
     gap: 14px;
   }
 
+  .ai-key-warning {
+    padding: 9px 28px;
+  }
+
   .breadcrumbs,
   .header-search {
     display: none;
@@ -598,7 +659,7 @@ button {
   .tablet-search-results {
     display: block;
     position: absolute;
-    top: 142px;
+    top: calc(100% + 62px);
     left: 0;
     right: 0;
     border-bottom: 1px solid var(--border);
@@ -676,6 +737,38 @@ button {
     align-items: center;
     gap: 9px;
     font-size: 13px;
+  }
+
+  .ai-key-warning {
+    height: 56px;
+    padding: 0 20px;
+    gap: 10px;
+  }
+
+  .ai-key-warning-detail {
+    display: none;
+  }
+
+  .ai-key-warning-action {
+    min-height: 36px;
+    padding: 0 14px;
+    font-size: 12px;
+  }
+
+  .ai-key-warning-action-full {
+    display: none;
+  }
+
+  .ai-key-warning-action-short {
+    display: inline;
+  }
+
+  .header-root.has-ai-key-warning .mobile-search {
+    top: 188px;
+  }
+
+  .header-root.has-ai-key-warning .mobile-search-results {
+    top: 242px;
   }
 
   .account-sheet {

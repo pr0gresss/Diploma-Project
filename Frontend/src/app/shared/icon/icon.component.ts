@@ -14,6 +14,7 @@ export type IconName =
   | 'dots'
   | 'dots-row'
   | 'dots-small'
+  | 'down'
   | 'file'
   | 'grid'
   | 'help'

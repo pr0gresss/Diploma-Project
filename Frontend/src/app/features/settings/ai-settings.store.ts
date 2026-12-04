@@ -34,6 +34,7 @@ export class AiSettingsStore {
   readonly keyLast4 = computed(() => this.state()?.keyLast4 ?? null);
   readonly model = computed(() => this.state()?.model ?? this.modelIds()[0] ?? '');
   readonly configured = computed(() => this.state()?.configured ?? false);
+  readonly loaded = computed(() => this.state() !== null);
   readonly models = computed(() => this.modelIds().map((id) => ({ id, label: modelLabel(id) })));
   clearModels(): void {
     this.catalogRequest++;
