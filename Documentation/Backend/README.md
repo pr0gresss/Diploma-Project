@@ -11,7 +11,7 @@ src/
 ├── app.module.ts     # root module (config, database, storage and all feature modules)
 ├── app.controller.ts
 ├── app.service.ts
-├── main.ts           # JSON logger and bootstrap
+├── main.ts           # Console logger and bootstrap (JSON output currently disabled)
 ├── common/           # domain errors, pagination, Prisma error mapping, structured logging
 ├── config/           # Zod environment validation
 ├── infrastructure/

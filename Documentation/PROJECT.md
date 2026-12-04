@@ -17,6 +17,10 @@ Each application is self-contained: dependencies, scripts, configuration and ign
 - Node.js **>= 24** and npm **12**
 - Docker (optional, for local PostgreSQL)
 
+Docker Engine/Desktop with Compose v2 is required for the full containerized
+stack. Node/npm are needed on the host only for non-container development or
+host-side checks; builds install their own toolchains inside containers.
+
 ## Backend
 
 To run the complete container stack (frontend, backend, PostgreSQL and Tika),
@@ -54,6 +58,10 @@ Useful scripts: `npm run build`, `npm test`.
 See `Documentation/Frontend/README.md` for details.
 
 ## Documentation
+
+- [Container images, architecture, resources and requirement coverage](Deployment/CONTAINERS.md)
+- [Heroku deployment](Deployment/HEROKU.md)
+- [AI assistant architecture, prompts, scenarios and assessment gaps](AI/README.md)
 
 - [Per-user OpenAI API keys](Backend/AI/LLM_CONFIGURATION.md)
 

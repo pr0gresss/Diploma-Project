@@ -13,6 +13,9 @@ materials, processing jobs, study guides, quizzes, attempts and progress.
 - Invalid legacy quiz correctness is rejected before any attempt is committed.
 - Object storage uses `@nestjs/storage`, with local and S3/R2 disk configuration.
 - Extraction completion publishes stored text and material/job states together.
+- Quiz generation and Markdown study-note generation use owned READY
+  extracted text, per-user encrypted OpenAI credentials, strict output validation
+  and generation jobs. See the [AI architecture](../AI/ARCHITECTURE.md).
 - Deletions preserve assessment history and clean up eligible private objects.
 - Feature controllers, shared Zod HTTP schemas, domain-error mapping and Swagger
   documentation are implemented; see [API documentation](API/README.md).
@@ -42,6 +45,10 @@ The HTML report is generated at `coverage/index.html`.
 
 ## Not implemented yet
 
+- Chat UI/history, RAG, tool calling, model fallback, inference streaming/cache,
+  moderation and AI usage/cost telemetry. See the [requirement coverage](../AI/REQUIREMENTS.md).
+- Uniform JSON logging: bootstrap currently sets json:false even though domain
+  events carry structured fields. No correlation-ID middleware is installed.
 - A durable background AI generation worker. Quiz and study-note generation run synchronously with per-user OpenAI credentials; manual guide/quiz creation still accepts supplied content.
 - Durable reconciliation after ambiguous database commits or storage cleanup failures.
 - Production deployment verification and complete repository test coverage.
@@ -52,7 +59,8 @@ quiz fixtures, not corresponding original files or Markdown objects.
 
 ## Dependency audit
 
-`npm audit --omit=dev` still reports a high-severity advisory in the transitive
-`effect` dependency through Prisma configuration tooling. npm's proposed forced
-fix downgrades Prisma to version 6, so it has not been applied. This must be
-resolved before claiming the production dependency set is vulnerability-free.
+Previous audit runs reported unresolved production dependency advisories. Counts
+and affected versions are time-dependent; run `npm run audit:ci` for current
+evidence. The CI audit blocks main/version tags and is advisory on feature/PR
+runs. No fresh vulnerability scan was performed during this documentation update;
+do not describe the dependency set or container images as CVE-free.

@@ -2,6 +2,10 @@
 
 See `.env.example`:
 
+For all validated variables, defaults, Compose interpolation, frontend and
+Heroku settings, use the [complete environment reference](../Deployment/ENVIRONMENT.md).
+The table below is a short backend introduction, not the complete list.
+
 | Variable | Required | Description |
 | --- | --- | --- |
 | `DATABASE_URL` | yes | PostgreSQL connection string |
@@ -16,6 +20,7 @@ See `.env.example`:
 | `S3_BUCKET` | with `s3` | Private bucket for materials, extracted text and guides |
 | `S3_REGION` | no | S3 region (default `auto`, suitable for R2) |
 | `S3_ENDPOINT` | no | S3-compatible endpoint, e.g. Cloudflare R2 |
+| `TIKA_API_TOKEN` | protected cloud Tika only | 32-256 URL-safe characters; requires HTTPS TIKA_URL; not forwarded by local Compose |
 
 S3 credentials are read from `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` and,
 optionally, `AWS_SESSION_TOKEN`. The storage layer uses the first-party

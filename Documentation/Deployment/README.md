@@ -4,6 +4,19 @@ The root `docker-compose.yml` runs PostgreSQL, Apache Tika, the NestJS backend,
 and the built Angular frontend. The repository's `CI/` folder contains their build/proxy configuration.
 Docker Engine / Docker Desktop with Docker Compose v2 is required.
 
+## Documentation map
+
+- [Images, services, architecture and resource planning](CONTAINERS.md)
+- [Complete environment variable reference](ENVIRONMENT.md)
+- [Full annotated Compose reference](COMPOSE_REFERENCE.md)
+- [Separate Heroku Container Registry deployment](HEROKU.md)
+- [Containerization requirement coverage and gaps](REQUIREMENTS.md)
+- [Build, size, startup and runtime measurement procedure](MEASUREMENTS.md)
+
+Local Compose and Heroku are different deployment profiles. The Heroku backend
+and Tika files are under `CI/heroku/`; Compose does not use them. The shared
+frontend image uses defaults suitable for Compose and runtime overrides for Heroku.
+
 ## Start
 
 For per-user OpenAI keys, follow the [Docker startup guide](OPENAI_DOCKER.md)
@@ -79,9 +92,14 @@ not change the existing database user's password; rotate it in PostgreSQL too.
 - The backend polls extraction jobs when `TIKA_URL` is configured (the stack sets
   `http://tika:9998`). Successful extraction saves text privately and its object key in PostgreSQL;
   invalid or empty documents fail and can be retried through the API.
-- Feature controllers are exposed through `/api/`, including authentication and
-  study resources. Frontend application API integration is still pending.
+- The frontend is integrated with authentication, workspaces, materials, quizzes,
+  notes, results and AI settings through `/api/`. The current workspace also has
+  a Generate notes dialog wired to the backend; that newer UI was not runtime-tested here.
 - The backend health check checks TCP availability, not database health.
+- Tika has no Compose healthcheck; `service_started` does not prove parser readiness.
+- Compose uses one project-scoped default bridge network, not separate network
+  tiers. Resource limits currently cover Tika only. See the requirement checklist
+  for additional production gaps instead of assuming full rubric compliance.
 - Pin reviewed image versions/digests and resolve dependency advisories before
   production deployment. No telemetry account or paid service is required.
 - `Backend/docker-compose.yml` remains the older database-only setup. Do not run

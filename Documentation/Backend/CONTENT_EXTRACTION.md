@@ -5,6 +5,12 @@ For a backend running on the host with Tika published on port 9998, set
 The full Docker stack sets `TIKA_URL=http://tika:9998` automatically. An unset
 `TIKA_URL` disables background extraction. `TIKA_TIMEOUT_MS` defaults to 60000.
 
+For a protected Heroku parser, use its HTTPS origin and set `TIKA_API_TOKEN` to
+the same 32-256-character URL-safe token configured on the Tika app. The worker
+adds a bearer header only when this optional setting exists. Local Compose keeps
+using its private parser without authentication. See the [Heroku profile](../Deployment/HEROKU.md)
+and [complete environment reference](../Deployment/ENVIRONMENT.md).
+
 The worker checks for interrupted jobs once a minute, even when Tika is disabled.
 Jobs still RUNNING after 15 minutes become FAILED; expired extraction also marks
 the material FAILED so its owner can retry. Expired generation leaves a READY
@@ -28,6 +34,11 @@ the worker moves the material through PROCESSING to READY or FAILED. Successful
 text is saved in private object storage; PostgreSQL stores its object key. Text is served through the
 authenticated `GET /materials/:materialId/text` endpoint. Image-only documents
 require OCR support in the Tika image; empty extracted text is treated as failure.
+
+Those migration commands use the canonical local profile. Heroku has a separate
+release image and checksum history; do not mix the profiles. The protected gateway
+permits one extraction at a time and uses a 27-second deadline to stay below the
+router window; long parses can fail even though local Tika permits a longer call.
 
 Run `npm run test:tika` with PostgreSQL and Tika available to verify real PDF and
 Unicode DOCX extraction, text persistence, ownership and corrupt-document failure.

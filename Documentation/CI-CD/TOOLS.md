@@ -13,5 +13,6 @@
 | PostgreSQL 17 / Prisma | Disposable schema migrations, migration status and backend E2E environment |
 | Nest / Angular CLI | Production builds |
 | Redocly / OpenAPI scripts | API schema lint, reference checks and generated-document drift detection |
-| Docker Buildx | Cached Linux amd64 runtime/migration/frontend image builds without push |
+| Docker Buildx | Cached Linux amd64 builds for six local/Heroku targets without push; Heroku Tika loaded for a startup smoke check |
+| Node built-ins / Heroku scripts | Gateway HTTP checks, migration profile/checksum tests, restricted-owner disposable DB test and actual Tika container extraction/authentication smoke check |
 | Python standard library | Parse JUnit XML into GitHub job summaries |

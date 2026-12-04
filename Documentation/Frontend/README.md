@@ -7,6 +7,8 @@ Angular 22 single-page application with SCSS, part of the AI Study Workspace mon
 - [Architecture, routes, state and technology choices](architecture.md)
 - [API services and contracts](api-services.md)
 - [User flows](user-flows.md)
+- [AI settings and live text-model catalog](AI_SETTINGS.md)
+- [Study-assistant user guide](../AI/USER_GUIDE.md)
 - [Testing and limitations](testing.md)
 - [Adaptive UI](../AdaptiveUI/README.md)
 

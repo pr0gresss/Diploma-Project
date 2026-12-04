@@ -150,7 +150,7 @@ disabled; currently the documentation routes themselves are public.
   production connectivity, all expiry/signature variations and infrastructure
   outages require broader integration tests. Redocly validation does not prove
   server correctness.
-- **Generation:** quiz and study-note generation are synchronous and use per-user encrypted API keys. The extraction worker and browser API integration are implemented; a durable AI generation worker remains future work. Study-note generation currently has no frontend integration.
+- **Generation:** quiz and study-note generation are synchronous and use per-user encrypted API keys. The extraction worker and browser API integration are implemented; a durable AI generation worker remains future work. Current workspace source includes a Generate notes dialog and repository/service integration; its newer UI was not runtime-verified during the documentation update. See the [assistant guide](../../AI/README.md).
 - **Operations:** authentication and AI settings have HTTP rate limits. Public deployment verification and an application health endpoint remain future work; CI checks are implemented without deployment.
 - **Security:** existing dependency advisories must still be resolved before
   production release. Documentation generation does not resolve those issues.

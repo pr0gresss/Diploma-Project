@@ -30,7 +30,8 @@ or generate a fresh value automatically at startup.
 ## Website flow
 
 Open AI settings from the sidebar or account menu. Enter your own OpenAI API key,
-load the models that key can use, choose one and save. Save stores the credential
+leave the key field to load its models automatically, choose one and save. There
+is no Load models button. Save stores the credential
 encrypted; it does not prove API permissions or available quota. Test connection
 sends a small billable inference request. OpenAI API billing is separate from
 application login.
@@ -44,9 +45,9 @@ key is used for that request only and is never stored. All endpoints require the
 application's bearer authentication.
 
 The model catalog comes from OpenAI's GET /v1/models response, filtered server-side
-to GPT chat/text model ids that work with JSON-mode Chat Completions: image, video,
+to an ID policy intended for GPT chat/text aliases used with JSON-mode Chat Completions: image, video,
 audio, embedding, moderation, realtime, search, codex, reasoning-only and dated
-snapshot ids are excluded. A saved model missing from the current catalog is not injected into the dropdown; select a currently listed text model before saving. Requests use Chat Completions JSON mode with
+snapshot ids are excluded. This policy is not proof of modality, JSON-mode support or account access; inference can still fail. A saved model missing from the current catalog is not injected into the dropdown; select a currently listed text model before saving. Requests use Chat Completions JSON mode with
 local schema validation, store:false, max_completion_tokens, disabled automatic
 retries and a fixed official API origin. Errors expose safe reason codes,
 not provider response bodies or credentials. Existing per-material database job
@@ -68,6 +69,10 @@ Database reporting roles cannot read the credential table. Database backups stil
 contain encrypted secrets and require normal access control.
 
 ## Deployment and migration
+
+The normal migration commands above target the canonical local profile. For
+Heroku, use the [separate release image and migration profile](../../Deployment/HEROKU.md);
+do not apply local role-management SQL to the Heroku database.
 
 No existing operator credentials are assigned to users automatically. Every user
 must save their own key. Old private helper files and Docker volumes are left

@@ -8,7 +8,7 @@ push / pull request / manual run / v* tag
   → changes → checks (Backend + Frontend)
   → tests (unit coverage + backend E2E + database migrations)
   → builds (production bundles + OpenAPI drift/lint)
-  → images (backend runtime, migrations, frontend; linux/amd64)
+  → images (six local/Heroku targets; linux/amd64; Tika startup smoke check)
 ```
 
 Pushes to `main` and `feature/**`, and pull requests targeting `main`, run when
@@ -33,7 +33,11 @@ regenerating stale files.
 
 All jobs use GitHub-hosted `ubuntu-latest`, Node 24, npm 12.1.0, lockfile-based
 `npm ci --ignore-scripts`, and npm caching. Prisma generation is explicit.
-Docker Buildx validates three images with separate GitHub Actions layer caches.
+Docker Buildx validates six targets with separate GitHub Actions layer caches:
+local backend runtime/migrations, shared frontend, Heroku backend runtime/migrations,
+and Heroku Tika. The Tika image is loaded into the runner for an actual
+startup/extraction/authentication smoke test. Heroku script checks and a separate
+restricted-owner migration smoke test also run in the backend test job.
 Images are never pushed, and there is no deploy job, registry login, or deploy input.
 
 See [artifacts](ARTIFACTS.md), [environments](ENVIRONMENTS.md), and [tools](TOOLS.md).
@@ -54,10 +58,19 @@ Docker is unavailable in the local workspace, so Linux image builds and the
 PostgreSQL service/migration steps require validation on the first GitHub run.
 
 For branch protection, require both `checks`, `test`, `build` matrix entries and
-the three `images` entries shown by the first workflow run. Path-filtered workflows
+the six `images` entries shown by the first workflow run. Path-filtered workflows
 can remain pending on unrelated docs-only PRs if configured as required checks;
 remove the event path filters if every PR must produce these statuses.
 
 ## Current AI checks
 
 The backend E2E stage also runs npm run test:ai-settings against a disposable PostgreSQL database with mocked OpenAI calls. Encryption and text-catalog tests need no real provider credentials. The initial validation numbers above are historical; run the documented package scripts for the current result. Deployment remains excluded.
+
+## Container and AI assessment documentation
+
+See [container architecture and caching](../Deployment/CONTAINERS.md),
+[container requirement gaps](../Deployment/REQUIREMENTS.md),
+[measurement protocol](../Deployment/MEASUREMENTS.md), and
+[AI-assistant requirement coverage](../AI/REQUIREMENTS.md). Image build/startup,
+production deployment, size and performance results must be recorded from actual
+runs; workflow configuration alone is not that evidence.

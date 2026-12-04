@@ -67,7 +67,7 @@ out. Missing-key generation errors offer an Open AI settings action.
 
 ## Setup and verification
 
-Apply the pending user_openai_settings migration and provision AI_KEYRING and
+Apply the user_openai_settings migration through the deployment's migration profile and provision AI_KEYRING and
 AI_ACTIVE_KEY_ID before saving credentials. These are server encryption secrets,
 not users' API keys. LLM_TIMEOUT_MS, LLM_MAX_CONTEXT_CHARS and LLM_MAX_OUTPUT_TOKENS
 remain server-controlled. See [backend setup](../Backend/AI/LLM_CONFIGURATION.md).

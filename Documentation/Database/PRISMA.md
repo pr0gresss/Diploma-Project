@@ -6,6 +6,11 @@ indexes, generated columns, triggers and the progress view).
 
 ## Workflow
 
+This workflow targets the canonical local/Compose migration history. The
+[Heroku profile](../Deployment/HEROKU.md) derives separate SQL without local
+role-creation grants and validates its own checksums. Original migrations remain
+unchanged. Do not run these commands against a database using the other profile.
+
 ```bash
 npm run prisma:migrate          # prisma migrate deploy
 npm run prisma:migrate:status   # prisma migrate status

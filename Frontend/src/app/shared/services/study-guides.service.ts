@@ -3,6 +3,7 @@ import { Observable } from 'rxjs';
 
 import {
   CreateStudyGuideRequest,
+  GenerateStudyGuideRequest,
   PageParams,
   StudyGuide,
   StudyGuideContent,
@@ -21,6 +22,13 @@ export class StudyGuidesService {
 
   createStudyGuide(materialId: string, request: CreateStudyGuideRequest): Observable<StudyGuide> {
     return this.repository.createStudyGuide(materialId, request);
+  }
+
+  generateStudyGuide(
+    materialId: string,
+    request: GenerateStudyGuideRequest = {},
+  ): Observable<StudyGuide> {
+    return this.repository.generateStudyGuide(materialId, request);
   }
 
   getStudyGuide(guideId: string): Observable<StudyGuideContent> {

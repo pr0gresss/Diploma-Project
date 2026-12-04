@@ -1,7 +1,10 @@
 # Generate study notes from extracted file content
 
-Backend-only feature. Existing manual note creation/editing remains available;
-no frontend controls or requests were added for generation.
+Generation is implemented in the backend. The current workspace also contains
+GenerateStudyNoteDialogComponent, opened by Generate notes in workspace files,
+and a repository/service call to this endpoint. That newer frontend integration
+was source-reviewed, not runtime-verified during the documentation update.
+Existing manual note creation/editing remains separate and does not call OpenAI.
 
 ## Endpoint
 
@@ -67,6 +70,10 @@ this validates structure, not the factual accuracy of generated prose.
 ## Migration and verification
 
 Apply migration 20261203220000_guide_generation_guard before enabling the endpoint:
+
+The commands below are for the canonical local profile. On Heroku, use the
+[Heroku release image](../../Deployment/HEROKU.md), which derives a separate
+migration history without rewriting the original SQL files.
 
 ~~~sh
 # From Backend/
