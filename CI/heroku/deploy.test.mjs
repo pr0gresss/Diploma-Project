@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { writeFileSync } from "node:fs";
 import { deploy } from "./deploy.mjs";
 
 function fixture(failure) {
@@ -45,15 +46,20 @@ function fixture(failure) {
     if (u.pathname.endsWith("/health")) return Response.json({ status: "ok" });
     return new Response("<app-root></app-root>");
   };
-  const run = (_command, args) => ({
-    status: failure === "push" && args[0] === "push" ? 1 : 0,
-    stdout:
-      args[0] === "manifest"
-        ? JSON.stringify({
-            mediaType: "application/vnd.docker.distribution.manifest.v2+json",
-          })
-        : "sha256:example",
-  });
+  const run = (command, args) => {
+    if (command === "docker" && args[0] === "buildx") {
+      if (failure === "push") return { status: 1 };
+      writeFileSync(args[args.indexOf("--metadata-file") + 1], JSON.stringify({
+        "containerimage.descriptor": {
+          mediaType: failure === "manifest"
+            ? "application/vnd.oci.image.index.v1+json"
+            : "application/vnd.docker.distribution.manifest.v2+json",
+        },
+        "containerimage.config.digest": `sha256:${"a".repeat(64)}`,
+      }));
+    }
+    return { status: 0, stdout: "" };
+  };
   return { env, request, run, order };
 }
 test("releases Tika, backend and frontend in dependency order", async () => {
@@ -73,6 +79,36 @@ test("push failure does not release any app", async () => {
 });
 test("missing config fails before external work", async () => {
   await assert.rejects(deploy({ env: {} }), /Missing/);
+});
+
+test("uploads directly using Buildx and Docker Schema 2", async () => {
+  const f = fixture();
+  const calls = [];
+  const original = f.run;
+  f.run = (command, args, options) => {
+    calls.push([command, args]);
+    return original(command, args, options);
+  };
+  await deploy(f);
+  const builds = calls.filter(([command, args]) => command === "docker" && args[0] === "buildx");
+  assert.equal(builds.length, 4);
+  assert.deepEqual(builds.map(([, args]) => args[args.indexOf("--tag") + 1]), [
+    "registry.heroku.com/tika/web", "registry.heroku.com/backend/web",
+    "registry.heroku.com/backend/release", "registry.heroku.com/frontend/web",
+  ]);
+  for (const [, args] of builds) {
+    assert.ok(args.includes("linux/amd64"));
+    assert.ok(args.includes("--provenance=false"));
+    assert.ok(args.includes("--sbom=false"));
+    assert.ok(args.includes("--output=type=registry,oci-mediatypes=false,compression=gzip"));
+    assert.ok(!args.some(value => value.includes(f.env.HEROKU_API_KEY)));
+  }
+});
+
+test("unexpected manifest prevents all releases", async () => {
+  const f = fixture("manifest");
+  await assert.rejects(deploy(f), /Unsupported exported manifest/);
+  assert.deepEqual(f.order, []);
 });
 
 test('stale main commit skips all remote app changes', async () => {
