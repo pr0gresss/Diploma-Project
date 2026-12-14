@@ -1,0 +1,13 @@
+services:
+  db:
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"
+  backend:
+    build:
+      target: build
+    command: ["npm", "run", "start:dev"]
+    environment:
+      NODE_ENV: development
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:4200}
+    volumes:
+      - ./Backend/src:/app/src

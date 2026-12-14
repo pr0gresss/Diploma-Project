@@ -11,11 +11,18 @@ async function bootstrap() {
     bufferLogs: true,
   });
   configureHttp(app);
-  app.enableCors({ origin: 'http://localhost:4200' });
+  const origins = app
+    .get(ConfigService)
+    .get<string>('CORS_ORIGINS', 'http://localhost:4200');
+  if (origins.trim()) {
+    app.enableCors({
+      origin: origins.split(',').map((origin) => origin.trim()),
+    });
+  }
 
   app.useLogger(
     new ConsoleLogger({
-      json: false,
+      json: true,
       flattenParams: true,
       redact: ['password', 'passwordHash', 'accessToken', 'refreshToken'],
     }),
