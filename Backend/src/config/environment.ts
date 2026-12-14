@@ -22,6 +22,25 @@ const environmentSchema = z
     NODE_ENV: z
       .enum(['development', 'test', 'production'])
       .default('development'),
+    CORS_ORIGINS: z
+      .string()
+      .default('http://localhost:4200')
+      .refine(
+        (value) =>
+          !value.trim() ||
+          value.split(',').every((origin) => {
+            try {
+              const url = new URL(origin.trim());
+              return (
+                ['http:', 'https:'].includes(url.protocol) &&
+                url.origin === origin.trim()
+              );
+            } catch {
+              return false;
+            }
+          }),
+        'CORS_ORIGINS must contain comma-separated HTTP(S) origins',
+      ),
     DATABASE_URL: z.string().min(1, 'DATABASE_URL is required'),
     PORT: z.coerce.number().int().min(1).max(65535).default(3000),
     JWT_SECRET: z

@@ -27,8 +27,8 @@ From the repository root:
 ```powershell
 Copy-Item CI/.env.example CI/.env
 # Edit CI/.env: set random POSTGRES_PASSWORD and JWT_SECRET.
-# Fill the R2 credentials too, or set STORAGE_DRIVER=local.
-# If local PostgreSQL is already running on 5432, set POSTGRES_PORT=5433.
+# Optional: configure R2 credentials only when using s3.
+# Only the development override publishes PostgreSQL on POSTGRES_PORT.
 docker compose --env-file CI/.env up --build -d
 docker compose --env-file CI/.env ps
 ```
@@ -38,12 +38,12 @@ On Linux/macOS, use `cp CI/.env.example CI/.env` for the first command.
 For private Cloudflare R2 storage, follow
 [`Documentation/Backend/Storage/R2_SETUP.md`](../Backend/Storage/R2_SETUP.md). The Compose file
 forwards the storage driver, endpoint, bucket and credentials to the backend.
-The template defaults to R2 (`STORAGE_DRIVER=s3`); set `local` to run offline.
+The template uses persistent local storage by default.
 
 - Frontend: http://localhost:8080
 - Backend: http://localhost:3000
 - Backend through frontend proxy: http://localhost:8080/api/
-- PostgreSQL: localhost:5432 (or the configured `POSTGRES_PORT`)
+- PostgreSQL is private at `db:5432` by default.
 - Tika: `http://tika:9998` inside the Compose network only
 
 The `migrate` container exits successfully after applying migrations. The backend
@@ -95,12 +95,27 @@ not change the existing database user's password; rotate it in PostgreSQL too.
 - The frontend is integrated with authentication, workspaces, materials, quizzes,
   notes, results and AI settings through `/api/`. The current workspace also has
   a Generate notes dialog wired to the backend; that newer UI was not runtime-tested here.
-- The backend health check checks TCP availability, not database health.
-- Tika has no Compose healthcheck; `service_started` does not prove parser readiness.
-- Compose uses one project-scoped default bridge network, not separate network
-  tiers. Resource limits currently cover Tika only. See the requirement checklist
+- Backend readiness calls public GET /health and verifies database connectivity.
+- Tika readiness checks /version before backend startup.
+- Compose uses three networks and limits all four long-running services. See the requirement checklist
   for additional production gaps instead of assuming full rubric compliance.
 - Pin reviewed image versions/digests and resolve dependency advisories before
   production deployment. No telemetry account or paid service is required.
 - `Backend/docker-compose.yml` remains the older database-only setup. Do not run
   it and this stack on the same host port simultaneously.
+
+## Container review remediation
+
+Base images are pinned by immutable digest; moving tag labels identify the selected release family. Local Tika now builds from CI/tika.Dockerfile with an explicit curl probe. TIKA_IMAGE is superseded by that Dockerfile.
+
+The default storage example uses local persistent storage. Set STORAGE_DRIVER=s3 and cloud credentials only for S3/R2. Database name/user and JWT settings are configurable. CORS_ORIGINS accepts comma-separated exact HTTP(S) origins; empty disables cross-origin access.
+
+Base Compose isolates database traffic on an internal network and does not publish PostgreSQL. To use source watching and loopback database access:
+
+```powershell
+docker compose --env-file CI/.env -f docker-compose.yml -f docker-compose.dev.yml up --build -d
+```
+
+Backend/frontend/database memory and CPU limits use BACKEND_MEM_LIMIT/BACKEND_CPUS, FRONTEND_MEM_LIMIT/FRONTEND_CPUS and DB_MEM_LIMIT/DB_CPUS. Tika uses TIKA_MEM_LIMIT/TIKA_CPUS. These are initial budgets, not measured minimum requirements. Nest emits JSON; Java and nginx retain their own log formats. Startup dependency checks do not restart dependent services after a later outage.
+
+See [WSL results](MEASUREMENTS.md) for verified startup, sizes and extraction. A clean VM and vulnerability scan remain separate checks.

@@ -65,19 +65,17 @@ does not inject it into a container unless Compose explicitly forwards it.
 | Variable | Default / required | Meaning |
 | --- | --- | --- |
 | `POSTGRES_PASSWORD` | Required | Initial database password; use random URL-safe hex because Compose interpolates it into `DATABASE_URL` |
-| `POSTGRES_PORT` | `5432` | Loopback host port; set `5433` if occupied |
+| `POSTGRES_PORT` | `5432` | Development-only loopback host port; set `5433` if occupied |
 | `BACKEND_PORT` | `3000` | Loopback host API port; internal listener remains 3000 |
 | `FRONTEND_PORT` | `8080` | Loopback host website port; internal listener remains 8080 |
-| `TIKA_IMAGE` | `apache/tika:latest-full` | Local parser image; explicitly choose a reviewed version/digest for reproducible runs |
+| CORS_ORIGINS | Empty in Compose | Comma-separated exact HTTP(S) origins. Empty disables CORS. |
 | `MOCK_USER_EMAIL` | Empty at service level | Optional tools-profile seeder account |
 | `MOCK_USER_PASSWORD` | Empty; 12-128 characters when used | Optional private seed password; normal startup never seeds |
-| `POSTGRES_DB` | Fixed `study_workspace` in Compose | Database created by official image on first initialization |
-| `POSTGRES_USER` | Fixed `study` in Compose | Bootstrap database administrator; shared by local migration/runtime services |
+| `POSTGRES_DB` | `study_workspace` in Compose | Database created by official image on first initialization |
+| `POSTGRES_USER` | `study` in Compose | Bootstrap database administrator; shared by local migration/runtime services |
 | `JAVA_TOOL_OPTIONS` | Fixed local `-Xms128m -Xmx768m` | Tika JVM options in Compose; CPU/memory limits are Compose settings, not ENV |
 
-The hardcoded database name/user, internal ports, JWT defaults and local Tika
-origin are documented exceptions to the requirement for fully externalized
-configuration. Editing `POSTGRES_PASSWORD` does not rotate an initialized volume's
+Internal service ports and Tika origin follow Compose DNS. Editing `POSTGRES_PASSWORD` does not rotate an initialized volume's
 password; change the database role password as well.
 
 ## Frontend container

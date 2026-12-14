@@ -109,8 +109,7 @@ Keep encryption keyring versions for any backups containing saved API keys.
 ## Verification, failure and rollback
 
 Use `heroku logs --tail --app <app>` and `heroku releases --app <app>` to inspect
-startup/releases. Do not assume `/health` exists: backend readiness currently
-has no public dependency-aware health endpoint. Tika's root/unauthenticated
+startup/releases. GET /health checks PostgreSQL readiness and returns 200 or 503. Tika's root/unauthenticated
 requests return 401 by design. Verify a known document reaches READY, then test
 AI settings, quiz generation, quiz grading/draft recovery and the backend note API.
 

@@ -5,6 +5,23 @@ describe('validateEnvironment', () => {
     DATABASE_URL: 'postgresql://localhost/study',
     JWT_SECRET: 'a'.repeat(32),
   };
+  it('allows exact origins or disabled CORS and rejects paths and wildcards', () => {
+    for (const CORS_ORIGINS of [
+      '',
+      'https://example.com, http://localhost:4200',
+    ]) {
+      expect(validateEnvironment({ ...base, CORS_ORIGINS }).CORS_ORIGINS).toBe(
+        CORS_ORIGINS,
+      );
+    }
+    for (const CORS_ORIGINS of [
+      '*',
+      'https://example.com/path',
+      'file:///tmp',
+    ]) {
+      expect(() => validateEnvironment({ ...base, CORS_ORIGINS })).toThrow();
+    }
+  });
   it('provides validated defaults', () => {
     expect(validateEnvironment(base)).toMatchObject({
       PORT: 3000,
