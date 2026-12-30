@@ -28,6 +28,8 @@ Generated from controller decorators. Do not edit manually; run `npm run docs:ge
 | GET | `/materials/{materialId}` | `getMaterial` | Bearer JWT |
 | PATCH | `/materials/{materialId}` | `renameMaterial` | Bearer JWT |
 | DELETE | `/materials/{materialId}` | `deleteMaterial` | Bearer JWT |
+| GET | `/materials/{materialId}/download` | `downloadMaterial` | Bearer JWT |
+| GET | `/materials/{materialId}/preview` | `previewMaterial` | Bearer JWT |
 | GET | `/materials/{materialId}/text` | `getMaterialText` | Bearer JWT |
 | POST | `/materials/{materialId}/extraction/retry` | `retryExtraction` | Bearer JWT |
 | POST | `/materials/{materialId}/study-guides/generate` | `generateStudyGuide` | Bearer JWT |
@@ -1528,9 +1530,9 @@ Content-Type: `application/json`.
 
 ## POST /workspaces/{workspaceId}/materials
 
-**Upload a PDF or DOCX and enqueue extraction**
+**Upload PDF, DOCX, DOC, PPTX, PPT, TXT, MD or CSV and enqueue extraction**
 
-Stores the original file privately and queues extraction. When TIKA_URL is configured, the background worker extracts text and marks the material READY, or FAILED if extraction fails.
+Stores the original file privately and queues extraction. The worker decodes UTF-8 TXT, MD and CSV directly. PDF and Office extraction requires TIKA_URL.
 
 Operation ID: `uploadMaterial`.
 
@@ -1549,7 +1551,7 @@ Use `BASE_URL=http://localhost:3000` and a real access token. UUIDs below are il
 curl -i -X POST "$BASE_URL/workspaces/11111111-1111-4111-8111-111111111111/materials" -H "Authorization: Bearer $TOKEN" -F "file=@lecture.pdf;type=application/pdf" -F "displayName=Lecture notes"
 ```
 
-Multipart body: required `file` (PDF/DOCX, maximum 10 MiB), optional `displayName`.
+Multipart body: required `file` (PDF/DOCX/DOC/PPTX/PPT/TXT/MD/CSV, maximum 10 MiB), optional `displayName`.
 
 ### Responses
 
@@ -1641,7 +1643,7 @@ Content-Type: `application/json`.
 ```json
 {
   "statusCode": 415,
-  "message": "Only PDF and DOCX documents are supported",
+  "message": "Supported files are PDF, DOCX, DOC, PPTX, PPT, TXT, MD and CSV",
   "errorCode": "unsupported_media_type"
 }
 ```
@@ -1960,6 +1962,188 @@ Content-Type: `application/json`.
 {
   "statusCode": 500,
   "message": "Internal server error"
+}
+```
+
+## GET /materials/{materialId}/download
+
+**Download original material**
+
+Returns the original bytes with their stored MIME type and original filename, regardless of extraction status.
+
+Operation ID: `downloadMaterial`.
+
+### Parameters
+
+| Location | Name | Required | Type |
+| --- | --- | --- | --- |
+| path | `materialId` | yes | string |
+| header | `Authorization` | yes | `Bearer <accessToken>` |
+
+### Sample request
+
+Use `BASE_URL=http://localhost:3000` and a real access token. UUIDs below are illustrative; replace them with IDs returned by the API.
+
+```sh
+curl -i -X GET "$BASE_URL/materials/11111111-1111-4111-8111-111111111111/download" -H "Authorization: Bearer $TOKEN"
+```
+
+### Responses
+
+#### 200 — Operation succeeded.
+
+Original file attachment
+
+Content-Type: `application/octet-stream`.
+
+#### 400 — Invalid request parameters or body.
+
+Content-Type: `application/json`.
+
+```json
+{
+  "statusCode": 400,
+  "message": "Request validation failed",
+  "errorCode": "validation_error"
+}
+```
+
+#### 401 — Missing or invalid credentials.
+
+Content-Type: `application/json`.
+
+```json
+{
+  "statusCode": 401,
+  "message": "Unauthorized",
+  "errorCode": "missing_credentials"
+}
+```
+
+#### 404 — Resource not found, including resources owned by another user.
+
+Content-Type: `application/json`.
+
+```json
+{
+  "statusCode": 404,
+  "message": "Resource not found",
+  "errorCode": "not_found"
+}
+```
+
+#### 500 — Unexpected server failure.
+
+Content-Type: `application/json`.
+
+```json
+{
+  "statusCode": 500,
+  "message": "Internal server error"
+}
+```
+
+#### 503 — Private object storage or the AI provider is unavailable or not configured.
+
+Content-Type: `application/json`.
+
+```json
+{
+  "statusCode": 503,
+  "message": "Service temporarily unavailable",
+  "errorCode": "storage_error"
+}
+```
+
+## GET /materials/{materialId}/preview
+
+**Preview material**
+
+Returns PDF for PDF and Office documents or plain UTF-8 text for TXT, MD and CSV. If Office conversion is unavailable, use the extracted text endpoint when ready.
+
+Operation ID: `previewMaterial`.
+
+### Parameters
+
+| Location | Name | Required | Type |
+| --- | --- | --- | --- |
+| path | `materialId` | yes | string |
+| header | `Authorization` | yes | `Bearer <accessToken>` |
+
+### Sample request
+
+Use `BASE_URL=http://localhost:3000` and a real access token. UUIDs below are illustrative; replace them with IDs returned by the API.
+
+```sh
+curl -i -X GET "$BASE_URL/materials/11111111-1111-4111-8111-111111111111/preview" -H "Authorization: Bearer $TOKEN"
+```
+
+### Responses
+
+#### 200 — Operation succeeded.
+
+PDF or UTF-8 preview
+
+Content-Type: `application/pdf`.
+
+Content-Type: `text/plain`.
+
+#### 400 — Invalid request parameters or body.
+
+Content-Type: `application/json`.
+
+```json
+{
+  "statusCode": 400,
+  "message": "Request validation failed",
+  "errorCode": "validation_error"
+}
+```
+
+#### 401 — Missing or invalid credentials.
+
+Content-Type: `application/json`.
+
+```json
+{
+  "statusCode": 401,
+  "message": "Unauthorized",
+  "errorCode": "missing_credentials"
+}
+```
+
+#### 404 — Resource not found, including resources owned by another user.
+
+Content-Type: `application/json`.
+
+```json
+{
+  "statusCode": 404,
+  "message": "Resource not found",
+  "errorCode": "not_found"
+}
+```
+
+#### 500 — Unexpected server failure.
+
+Content-Type: `application/json`.
+
+```json
+{
+  "statusCode": 500,
+  "message": "Internal server error"
+}
+```
+
+#### 503 — Private object storage or the AI provider is unavailable or not configured.
+
+Content-Type: `application/json`.
+
+```json
+{
+  "statusCode": 503,
+  "message": "Service temporarily unavailable",
+  "errorCode": "storage_error"
 }
 ```
 

@@ -505,3 +505,30 @@ button {
     height: 16px;
   }
 }
+
+.file-name {
+  text-align: left;
+  cursor: pointer;
+}
+.file-name:hover,
+.file-name:focus-visible {
+  text-decoration: underline;
+}
+.file-action-menu {
+  max-height: calc(100dvh - 16px);
+  overflow-y: auto;
+}
+
+.file-action-menu button {
+  gap: 8px;
+  padding: 0 7px;
+}
+.file-action-menu svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}

@@ -39,6 +39,9 @@ values out of commits, screenshots, artifacts and support logs. A copied
 | `AWS_ACCESS_KEY_ID` | Required for `s3` | Bucket-scoped S3 credential ID |
 | `AWS_SECRET_ACCESS_KEY` | Required for `s3` | Matching S3 signing secret; not a Cloudflare global API key |
 | `AWS_SESSION_TOKEN` | Optional | Temporary S3 credentials only; normally blank for R2 |
+| `PREVIEW_VIA_TIKA` | Heroku backend image | Enabled by default on Heroku. Uses TIKA_URL and TIKA_API_TOKEN for Office previews when PREVIEW_URL is unset. |
+| `PREVIEW_URL` | Optional | Private LibreOffice service origin, http://preview:8080 in Compose |
+| `PREVIEW_API_TOKEN` | Optional | Shared 32–256 character URL-safe bearer token for an HTTPS preview service |
 | `TIKA_URL` | Optional | Parser HTTP(S) origin; Compose fixes this to `http://tika:9998` |
 | `TIKA_TIMEOUT_MS` | `60000`, range 1-300000 | Extraction HTTP deadline |
 | `TIKA_API_TOKEN` | Optional | 32-256 URL-safe characters; sends bearer authentication to the protected gateway; requires HTTPS `TIKA_URL` |

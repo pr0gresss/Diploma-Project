@@ -52,8 +52,8 @@ can retain their backend defaults. OpenAI API keys are entered per user through
 website settings. Preserve the encryption keyring when restoring encrypted data.
 
 Use a memory allocation with enough room for the JVM, its parser subprocess,
-and OCR. Start testing Tika with at least 1 GB and monitor memory; complex/OCR
-documents may need more. The gateway allows one extraction at a time.
+OCR and LibreOffice. Start testing Tika with at least 1 GB and monitor memory; complex/OCR
+documents may need more. The gateway allows one extraction and one Office conversion at a time.
 
 ## 2. Log in and select app names
 
@@ -80,8 +80,8 @@ heroku container:release web --app $tikaApp
 heroku logs --tail --app $tikaApp
 ```
 
-The Node gateway listens on Heroku's port and exposes only authenticated
-`PUT /tika`. Java listens on loopback port 9998, not the public port. Tokens and
+The Node gateway listens on Heroku's port and requires authentication for
+`PUT /tika` and the Office conversion routes. Java listens on loopback port 9998. Tokens and
 client-supplied Tika configuration headers are not passed to Java. Uploads are
 limited to 10 MiB and extracted output to 20 MiB. Requests without the matching
 bearer token return 401. The app root returning 401 is expected.
@@ -154,3 +154,9 @@ Supporting those longer operations requires a separate asynchronous API design.
 References: [Heroku container runtime](https://devcenter.heroku.com/articles/container-registry-and-runtime),
 [Heroku Postgres credentials](https://devcenter.heroku.com/articles/heroku-postgresql-credentials),
 [Apache Tika images](https://github.com/apache/tika-docker).
+
+## Office previews
+
+The parser image includes LibreOffice. The Heroku backend enables PREVIEW_VIA_TIKA and reuses TIKA_URL and TIKA_API_TOKEN over HTTPS. No extra app or token is needed. A configured PREVIEW_URL takes precedence and uses its own PREVIEW_API_TOKEN.
+
+The gateway accepts authenticated POST requests at /doc, /docx, /ppt and /pptx. It runs each conversion in a fresh temporary profile, with macros disabled, network socket creation restricted to local IPC, and a 20-second conversion timeout. CI checks all four formats. The release script tests a sample presentation after the parser release and stops before backend migrations if conversion fails. Check the parser dyno logs and resource limits before retrying. The workspace falls back to extracted text when formatted preview is unavailable.

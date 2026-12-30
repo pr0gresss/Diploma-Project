@@ -64,8 +64,8 @@ export class ProcessingJobsService {
    * Worker entry point. The repository claims one queued job atomically; the
    * worker then performs the external work outside any database transaction.
    */
-  async claimNextJob(): Promise<ClaimedJob | null> {
-    const job = await this.processingJobsRepository.claimNextQueued();
+  async claimNextJob(textOnly = false): Promise<ClaimedJob | null> {
+    const job = await this.processingJobsRepository.claimNextQueued(textOnly);
 
     if (job) {
       logEvent(this.logger, 'log', 'processing_job_claimed', {

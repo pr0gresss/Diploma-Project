@@ -1881,7 +1881,7 @@
         ]
       },
       "post": {
-        "description": "Stores the original file privately and queues extraction. When TIKA_URL is configured, the background worker extracts text and marks the material READY, or FAILED if extraction fails.",
+        "description": "Stores the original file privately and queues extraction. The worker decodes UTF-8 TXT, MD and CSV directly. PDF and Office extraction requires TIKA_URL.",
         "operationId": "uploadMaterial",
         "parameters": [
           {
@@ -1910,7 +1910,7 @@
                   "file": {
                     "type": "string",
                     "format": "binary",
-                    "description": "PDF or DOCX, 1 byte–10 MiB. MIME, extension and signatures are checked."
+                    "description": "PDF, DOCX, DOC, PPTX, PPT, TXT, MD or CSV, 1 byte–10 MiB. MIME, extension and signatures are checked."
                   },
                   "displayName": {
                     "type": "string",
@@ -2029,7 +2029,7 @@
                 },
                 "example": {
                   "statusCode": 415,
-                  "message": "Only PDF and DOCX documents are supported",
+                  "message": "Supported files are PDF, DOCX, DOC, PPTX, PPT, TXT, MD and CSV",
                   "errorCode": "unsupported_media_type"
                 }
               }
@@ -2070,7 +2070,7 @@
             "bearerAuth": []
           }
         ],
-        "summary": "Upload a PDF or DOCX and enqueue extraction",
+        "summary": "Upload PDF, DOCX, DOC, PPTX, PPT, TXT, MD or CSV and enqueue extraction",
         "tags": [
           "Materials"
         ]
@@ -2441,6 +2441,241 @@
           }
         ],
         "summary": "Delete a material without assessment history",
+        "tags": [
+          "Materials"
+        ]
+      }
+    },
+    "/materials/{materialId}/download": {
+      "get": {
+        "description": "Returns the original bytes with their stored MIME type and original filename, regardless of extraction status.",
+        "operationId": "downloadMaterial",
+        "parameters": [
+          {
+            "name": "materialId",
+            "required": true,
+            "in": "path",
+            "description": "Owned resource identifier.",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operation succeeded.\n\nOriginal file attachment",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request parameters or body.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpErrorResponse"
+                },
+                "example": {
+                  "statusCode": 400,
+                  "message": "Request validation failed",
+                  "errorCode": "validation_error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpErrorResponse"
+                },
+                "example": {
+                  "statusCode": 401,
+                  "message": "Unauthorized",
+                  "errorCode": "missing_credentials"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found, including resources owned by another user.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpErrorResponse"
+                },
+                "example": {
+                  "statusCode": 404,
+                  "message": "Resource not found",
+                  "errorCode": "not_found"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpErrorResponse"
+                },
+                "example": {
+                  "statusCode": 500,
+                  "message": "Internal server error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Private object storage or the AI provider is unavailable or not configured.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpErrorResponse"
+                },
+                "example": {
+                  "statusCode": 503,
+                  "message": "Service temporarily unavailable",
+                  "errorCode": "storage_error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Download original material",
+        "tags": [
+          "Materials"
+        ]
+      }
+    },
+    "/materials/{materialId}/preview": {
+      "get": {
+        "description": "Returns PDF for PDF and Office documents or plain UTF-8 text for TXT, MD and CSV. If Office conversion is unavailable, use the extracted text endpoint when ready.",
+        "operationId": "previewMaterial",
+        "parameters": [
+          {
+            "name": "materialId",
+            "required": true,
+            "in": "path",
+            "description": "Owned resource identifier.",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operation succeeded.\n\nPDF or UTF-8 preview",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              },
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request parameters or body.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpErrorResponse"
+                },
+                "example": {
+                  "statusCode": 400,
+                  "message": "Request validation failed",
+                  "errorCode": "validation_error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid credentials.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpErrorResponse"
+                },
+                "example": {
+                  "statusCode": 401,
+                  "message": "Unauthorized",
+                  "errorCode": "missing_credentials"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Resource not found, including resources owned by another user.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpErrorResponse"
+                },
+                "example": {
+                  "statusCode": 404,
+                  "message": "Resource not found",
+                  "errorCode": "not_found"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpErrorResponse"
+                },
+                "example": {
+                  "statusCode": 500,
+                  "message": "Internal server error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Private object storage or the AI provider is unavailable or not configured.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HttpErrorResponse"
+                },
+                "example": {
+                  "statusCode": 503,
+                  "message": "Service temporarily unavailable",
+                  "errorCode": "storage_error"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Preview material",
         "tags": [
           "Materials"
         ]

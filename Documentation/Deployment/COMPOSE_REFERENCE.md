@@ -19,7 +19,7 @@ services:
     volumes:
       - postgres-data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", 'pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+      test: ["CMD-SHELL", 'pg_isready -U "$POSTGRES_USER" -d "$POSTGRES_DB"']
       interval: 5s
       timeout: 5s
       retries: 20
@@ -36,6 +36,20 @@ services:
       db:
         condition: service_healthy
     restart: "no"
+
+  preview:
+    build:
+      context: .
+      dockerfile: CI/preview.Dockerfile
+    networks: [preview]
+    read_only: true
+    tmpfs:
+      - /tmp:size=256m,mode=1777
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 1g
+    cpus: 1.0
+    pids_limit: 128
 
   tika:
     networks: [backend]
@@ -58,7 +72,7 @@ services:
       retries: 12
 
   backend:
-    networks: [frontend, backend, db]
+    networks: [frontend, backend, db, preview]
     mem_limit: ${BACKEND_MEM_LIMIT:-1g}
     cpus: ${BACKEND_CPUS:-1.0}
     build:
@@ -90,6 +104,7 @@ services:
       AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-}
       AWS_SESSION_TOKEN: ${AWS_SESSION_TOKEN:-}
       # Extraction worker uses the private Tika service.
+      PREVIEW_URL: http://preview:8080
       TIKA_URL: http://tika:9998
       TIKA_TIMEOUT_MS: ${TIKA_TIMEOUT_MS:-60000}
     ports:
@@ -99,6 +114,8 @@ services:
     depends_on:
       migrate:
         condition: service_completed_successfully
+      preview:
+        condition: service_started
       tika:
         condition: service_healthy
     healthcheck:
@@ -149,6 +166,8 @@ volumes:
   object-storage:
 
 networks:
+  preview:
+    internal: true
   frontend:
   backend:
   db:

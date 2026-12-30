@@ -1,3 +1,5 @@
+import * as CFB from 'cfb';
+import { fromBuffer } from 'yauzl';
 import { basename, extname } from 'node:path';
 import {
   PayloadTooLargeError,
@@ -11,13 +13,19 @@ export const PDF_MIME_TYPE = 'application/pdf';
 export const DOCX_MIME_TYPE =
   'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
 
-export const ALLOWED_MATERIAL_MIME_TYPES = [
-  PDF_MIME_TYPE,
-  DOCX_MIME_TYPE,
-] as const;
-
-export type AllowedMaterialMimeType =
-  (typeof ALLOWED_MATERIAL_MIME_TYPES)[number];
+export const materialTypes = {
+  pdf: PDF_MIME_TYPE,
+  docx: DOCX_MIME_TYPE,
+  pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+  doc: 'application/msword',
+  ppt: 'application/vnd.ms-powerpoint',
+  txt: 'text/plain',
+  md: 'text/markdown',
+  csv: 'text/csv',
+} as const;
+export type MaterialExtension = keyof typeof materialTypes;
+export const ALLOWED_MATERIAL_MIME_TYPES = Object.values(materialTypes);
+export type AllowedMaterialMimeType = (typeof materialTypes)[MaterialExtension];
 
 export interface UploadedMaterialFile {
   buffer: Buffer;
@@ -28,7 +36,7 @@ export interface UploadedMaterialFile {
 
 export interface ValidatedMaterialFile {
   mimeType: AllowedMaterialMimeType;
-  extension: 'pdf' | 'docx';
+  extension: MaterialExtension;
   originalFilename: string;
   displayName: string;
   sizeBytes: number;
@@ -39,9 +47,9 @@ export interface ValidatedMaterialFile {
  * Validates the actual bytes, not only the browser-supplied MIME type, so a
  * renamed executable cannot enter the document pipeline.
  */
-export function validateMaterialFile(
+export async function validateMaterialFile(
   file: UploadedMaterialFile,
-): ValidatedMaterialFile {
+): Promise<ValidatedMaterialFile> {
   if (!file || !Buffer.isBuffer(file.buffer)) {
     throw new ValidationError('A file is required');
   }
@@ -58,43 +66,42 @@ export function validateMaterialFile(
   }
 
   const originalFilename = sanitizeOriginalFilename(file.originalname);
-  const extension = extname(originalFilename).toLowerCase();
 
-  if (file.mimetype === PDF_MIME_TYPE && extension === '.pdf') {
-    if (!isPdf(file.buffer)) {
-      throw new UnsupportedMediaTypeError(
-        'The file content is not a valid PDF document',
-      );
-    }
-    return {
-      mimeType: PDF_MIME_TYPE,
-      extension: 'pdf',
-      originalFilename,
-      displayName: defaultDisplayName(originalFilename),
-      sizeBytes: file.buffer.length,
-      buffer: file.buffer,
-    };
-  }
-
-  if (file.mimetype === DOCX_MIME_TYPE && extension === '.docx') {
-    if (!isDocx(file.buffer)) {
-      throw new UnsupportedMediaTypeError(
-        'The file content is not a valid DOCX document',
-      );
-    }
-    return {
-      mimeType: DOCX_MIME_TYPE,
-      extension: 'docx',
-      originalFilename,
-      displayName: defaultDisplayName(originalFilename),
-      sizeBytes: file.buffer.length,
-      buffer: file.buffer,
-    };
-  }
-
-  throw new UnsupportedMediaTypeError(
-    'Only PDF and DOCX documents are supported',
-    { allowedMimeTypes: [...ALLOWED_MATERIAL_MIME_TYPES] },
+  const extension = extname(originalFilename)
+    .slice(1)
+    .toLowerCase() as MaterialExtension;
+  if (!Object.hasOwn(materialTypes, extension)) throw unsupported();
+  const mimeType = materialTypes[extension];
+  const supplied = (file.mimetype ?? '').split(';')[0].trim().toLowerCase();
+  const aliases: Partial<Record<MaterialExtension, string[]>> = {
+    md: ['text/plain', 'text/x-markdown'],
+    csv: ['text/plain', 'application/vnd.ms-excel', 'application/csv'],
+    ppt: ['application/mspowerpoint', 'application/x-mspowerpoint'],
+  };
+  const generic = !supplied || supplied === 'application/octet-stream';
+  if (
+    supplied !== mimeType &&
+    !aliases[extension]?.includes(supplied) &&
+    !(generic && extension !== 'pdf' && extension !== 'docx')
+  )
+    throw unsupported();
+  if (!(await validContent(extension, file.buffer)))
+    throw new UnsupportedMediaTypeError(
+      'Invalid ' + extension.toUpperCase() + ' file content',
+    );
+  return {
+    mimeType,
+    extension,
+    originalFilename,
+    displayName: defaultDisplayName(originalFilename),
+    sizeBytes: file.buffer.length,
+    buffer: file.buffer,
+  };
+}
+function unsupported() {
+  return new UnsupportedMediaTypeError(
+    'Supported files are PDF, DOCX, DOC, PPTX, PPT, TXT, MD and CSV',
+    { allowedMimeTypes: ALLOWED_MATERIAL_MIME_TYPES },
   );
 }
 
@@ -138,26 +145,75 @@ function isPdf(buffer: Buffer): boolean {
   return buffer.subarray(0, 5).toString('latin1') === '%PDF-';
 }
 
-/**
- * A DOCX file is an OOXML package: a ZIP archive that contains the mandatory
- * `[Content_Types].xml` part and a `word/` directory.
- */
-function isDocx(buffer: Buffer): boolean {
-  if (buffer.length < 4) {
+function validContent(
+  ext: MaterialExtension,
+  buffer: Buffer,
+): boolean | Promise<boolean> {
+  if (ext === 'pdf') return isPdf(buffer);
+  if (ext === 'docx' || ext === 'pptx') return validOfficeZip(buffer, ext);
+  if (ext === 'doc' || ext === 'ppt') {
+    if (
+      buffer.length < 512 ||
+      buffer.subarray(0, 8).toString('hex') !== 'd0cf11e0a1b11ae1'
+    )
+      return false;
+    try {
+      const archive = CFB.read(buffer, { type: 'buffer' });
+      const stream = CFB.find(
+        archive,
+        ext === 'doc' ? '/WordDocument' : '/PowerPoint Document',
+      );
+      return stream?.type === 2 && stream.size > 0;
+    } catch {
+      return false;
+    }
+  }
+  if (isPdf(buffer) || buffer.includes(0)) return false;
+  try {
+    const text = new TextDecoder('utf-8', { fatal: true }).decode(buffer);
+    return (
+      !!text.trim() &&
+      !buffer.some((b) => b < 9 || b === 11 || (b > 13 && b < 32))
+    );
+  } catch {
     return false;
   }
-  const zipSignature = buffer.subarray(0, 4);
-  if (
-    zipSignature[0] !== 0x50 ||
-    zipSignature[1] !== 0x4b ||
-    zipSignature[2] !== 0x03 ||
-    zipSignature[3] !== 0x04
-  ) {
-    return false;
-  }
+}
 
-  return (
-    buffer.includes(Buffer.from('[Content_Types].xml')) &&
-    buffer.includes(Buffer.from('word/'))
+// Inspect central directory entries without inflating the contents.
+function validOfficeZip(
+  buffer: Buffer,
+  ext: 'pptx' | 'docx',
+): Promise<boolean> {
+  if (buffer.length < 4 || buffer.readUInt32LE(0) !== 0x04034b50)
+    return Promise.resolve(false);
+  const main = ext === 'pptx' ? 'ppt/presentation.xml' : 'word/document.xml';
+  return new Promise((resolve) =>
+    fromBuffer(buffer, { lazyEntries: true }, (error, zip) => {
+      if (error || !zip) return resolve(false);
+      let total = 0;
+      const names = new Set<string>();
+      const finish = (ok: boolean) => {
+        zip.close();
+        resolve(ok);
+      };
+      zip.on('error', () => finish(false));
+      zip.on('end', () =>
+        finish(names.has('[Content_Types].xml') && names.has(main)),
+      );
+      zip.on('entry', (entry) => {
+        total += entry.uncompressedSize;
+        if (
+          total > 256 * 1024 * 1024 ||
+          entry.isEncrypted() ||
+          /vbaProject\.bin$/i.test(entry.fileName)
+        )
+          return finish(false);
+        if (entry.uncompressedSize > 0) names.add(entry.fileName);
+        zip.readEntry();
+      });
+      if (zip.entryCount > 10000) return finish(false);
+      zip.readEntry();
+    }),
   );
 }

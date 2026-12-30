@@ -12,7 +12,7 @@ database stores only object keys and metadata.
 | --- | --- |
 | `users` | Accounts; `email` is unique case-insensitively |
 | `workspaces` | A user's material collection |
-| `materials` | Uploaded PDF/DOCX metadata and extraction status |
+| `materials` | Uploaded material metadata and extraction status |
 | `processing_jobs` | PostgreSQL-persisted queue (no Redis/BullMQ) |
 | `study_guides` | Generated study-guide objects (R2 key only) |
 | `quizzes` | Generated quiz metadata |

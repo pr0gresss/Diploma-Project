@@ -199,6 +199,21 @@ export async function deploy({
   });
   if (unauth.status !== 401)
     throw new Error("Tika authentication check failed");
+  // Verify that this dyno can run the sandboxed converter before switching the backend.
+  const preview = await request(env.TIKA_ORIGIN + "/pptx", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${env.TIKA_API_TOKEN}`,
+      "Content-Type": "application/octet-stream",
+    },
+    body: readFileSync(new URL("../../Backend/test/fixtures/office.pptx", import.meta.url)),
+    redirect: "error",
+    signal: AbortSignal.timeout(25000),
+  });
+  const pdf = Buffer.from(await preview.arrayBuffer());
+  if (!preview.ok || pdf.subarray(0, 5).toString() !== "%PDF-" ||
+      Number(preview.headers.get("content-length")) !== pdf.length)
+    throw new Error("Office preview check failed");
   await release(apps[0], ["web", "release"]);
   await smoke(env.BACKEND_ORIGIN);
   await release(apps[1], ["web"]);

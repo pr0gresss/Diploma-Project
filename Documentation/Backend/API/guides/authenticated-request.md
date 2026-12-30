@@ -73,7 +73,7 @@ curl -X POST "$BASE_URL/workspaces/$WORKSPACE_ID/materials" \
 ```
 
 Expect **201** with a material and its queued extraction job. Store its `id` as
-`MATERIAL_ID`. PDF and DOCX are supported up to 10 MiB; other types return 415.
+`MATERIAL_ID`. PDF, DOCX, DOC, PPTX, PPT, TXT, MD and CSV are supported up to 10 MiB; other types return 415.
 
 ```sh
 curl "$BASE_URL/materials/$MATERIAL_ID/jobs" -H "Authorization: Bearer $TOKEN"

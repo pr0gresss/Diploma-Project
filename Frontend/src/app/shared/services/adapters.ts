@@ -52,7 +52,23 @@ function formatDate(value: string): string {
 }
 
 function kindFor(material: Material): FileKind {
-  return material.originalFilename.toLowerCase().endsWith('.docx') ? 'DOC' : 'PDF';
+  const ext = material.originalFilename.split('.').pop()?.toLowerCase();
+  switch (ext) {
+    case 'doc':
+    case 'docx':
+      return 'DOC';
+    case 'ppt':
+    case 'pptx':
+      return 'PPT';
+    case 'csv':
+      return 'CSV';
+    case 'md':
+      return 'MD';
+    case 'txt':
+      return 'TXT';
+    default:
+      return 'PDF';
+  }
 }
 
 function statusDetail(status: Material['processingStatus']): string {
@@ -73,7 +89,8 @@ export function toWorkspaceSummary(workspace: Workspace): WorkspaceSummary {
 export function toWorkspaceFile(material: Material): WorkspaceFile {
   return {
     id: material.id,
-    name: material.originalFilename,
+    name: material.displayName || material.originalFilename,
+    originalFilename: material.originalFilename,
     kind: kindFor(material),
     detail: statusDetail(material.processingStatus),
     size: formatSize(material.sizeBytes),

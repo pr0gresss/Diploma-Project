@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import {
   validateMaterialFile,
   validateDisplayName,
@@ -19,8 +20,10 @@ describe('material file validation', () => {
     mimetype,
     size: buffer.length,
   });
-  it('accepts PDF signatures and normalizes display names', () => {
-    expect(validateMaterialFile(file(Buffer.from('%PDF-1.7')))).toMatchObject({
+  it('accepts PDF signatures and normalizes display names', async () => {
+    expect(
+      await validateMaterialFile(file(Buffer.from('%PDF-1.7'))),
+    ).toMatchObject({
       extension: 'pdf',
       displayName: 'notes',
       sizeBytes: 8,
@@ -29,15 +32,51 @@ describe('material file validation', () => {
     expect(validateDisplayName(' Notes ')).toBe('Notes');
     expect(sanitizeOriginalFilename('notes.pdf')).toBe('notes.pdf');
   });
-  it('accepts a DOCX package signature with expected parts', () => {
-    const buffer = Buffer.concat([
-      Buffer.from([0x50, 0x4b, 3, 4]),
-      Buffer.from('[Content_Types].xml word/document.xml'),
-    ]);
-    expect(
-      validateMaterialFile(file(buffer, 'notes.docx', DOCX_MIME_TYPE))
-        .extension,
-    ).toBe('docx');
+
+  const fixture = (ext: string) =>
+    readFileSync(
+      new URL('../../../test/fixtures/office.' + ext, import.meta.url),
+    );
+  it.each(['docx', 'pptx', 'doc', 'ppt'])(
+    'validates %s structure',
+    async (ext) => {
+      const data = fixture(ext);
+      await expect(
+        validateMaterialFile(
+          file(
+            data,
+            'office.' + ext.toUpperCase(),
+            ext === 'docx' ? DOCX_MIME_TYPE : 'application/octet-stream',
+          ),
+        ),
+      ).resolves.toMatchObject({ extension: ext });
+      const other = ext.startsWith('doc')
+        ? 'ppt' + ext.slice(3)
+        : 'doc' + ext.slice(3);
+      await expect(
+        validateMaterialFile(
+          file(
+            data,
+            'office.' + other,
+            other === 'docx' ? DOCX_MIME_TYPE : 'application/octet-stream',
+          ),
+        ),
+      ).rejects.toThrow();
+    },
+  );
+  it.each([
+    ['md', 'text/plain', 'text/markdown'],
+    ['txt', 'text/plain', 'text/plain'],
+    ['csv', 'application/vnd.ms-excel', 'text/csv'],
+  ])('normalizes %s', async (ext, mime, canonical) => {
+    await expect(
+      validateMaterialFile(
+        file(Buffer.from('Žąsis,東京'), 'notes.' + ext, mime),
+      ),
+    ).resolves.toMatchObject({ mimeType: canonical });
+    await expect(
+      validateMaterialFile(file(Buffer.from([0, 255]), 'notes.' + ext, mime)),
+    ).rejects.toThrow();
   });
   it.each([
     Buffer.alloc(0),
@@ -45,25 +84,21 @@ describe('material file validation', () => {
     Buffer.from('PK'),
     Buffer.from([0x50, 0x4b, 3, 4]),
     Buffer.from('not zip [Content_Types].xml word/'),
-  ])('rejects malformed DOCX bytes %#', (buffer) => {
-    expect(() =>
+  ])('rejects malformed DOCX bytes %#', async (buffer) => {
+    await expect(
       validateMaterialFile(file(buffer, 'notes.docx', DOCX_MIME_TYPE)),
-    ).toThrow();
+    ).rejects.toThrow();
   });
-  it('rejects missing files, oversized content and mismatched types', () => {
-    expect(() => validateMaterialFile(undefined as never)).toThrow();
-    expect(() =>
-      validateMaterialFile(file(Buffer.alloc(MAX_MATERIAL_SIZE_BYTES + 1))),
-    ).toThrow();
-    expect(() => validateMaterialFile(file(Buffer.from('not PDF')))).toThrow();
-    expect(() =>
-      validateMaterialFile(file(Buffer.from('%PDF-1.7'), 'notes.exe')),
-    ).toThrow();
-    expect(() =>
-      validateMaterialFile(
-        file(Buffer.from('%PDF-1.7'), 'notes.pdf', 'text/plain'),
-      ),
-    ).toThrow();
+  it('rejects missing files, oversized content and mismatched types', async () => {
+    for (const input of [
+      undefined as never,
+      file(Buffer.alloc(MAX_MATERIAL_SIZE_BYTES + 1)),
+      file(Buffer.from('not PDF')),
+      file(Buffer.from('%PDF-1.7'), 'notes.exe'),
+      file(Buffer.from('%PDF-1.7'), 'notes.pdf', 'text/plain'),
+    ]) {
+      await expect(validateMaterialFile(input)).rejects.toThrow();
+    }
   });
   it.each(['', ' ', 'a'.repeat(256)])(
     'rejects blank and oversized names',

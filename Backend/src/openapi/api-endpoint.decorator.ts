@@ -166,7 +166,8 @@ export function ApiEndpoint(options: {
                 },
                 415: {
                   statusCode: 415,
-                  message: 'Only PDF and DOCX documents are supported',
+                  message:
+                    'Supported files are PDF, DOCX, DOC, PPTX, PPT, TXT, MD and CSV',
                   errorCode: 'unsupported_media_type',
                 },
                 429: {

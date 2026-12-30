@@ -51,3 +51,42 @@ test('requires a strong token and rejects oversized uploads', async () => {
     assert.equal(response.status, 413);
   } finally { gateway.closeAllConnections(); await new Promise(r => gateway.close(r)); }
 });
+
+test('only authenticated Office requests reach conversion and extraction stays independent', async () => {
+  const token = 'a'.repeat(32);
+  const headers = { authorization: 'Bearer ' + token };
+  const started = Promise.withResolvers();
+  const finished = Promise.withResolvers();
+  const parser = createServer((req, res) => res.end('parsed'));
+  parser.listen(0, '127.0.0.1');
+  await once(parser, 'listening');
+  const gateway = createTikaGateway({
+    token, parserPort: parser.address().port,
+    convert: async (ext, bytes) => {
+      started.resolve([ext, bytes.toString()]);
+      return finished.promise;
+    },
+  });
+  gateway.listen(0, '127.0.0.1');
+  await once(gateway, 'listening');
+  const base = 'http://127.0.0.1:' + gateway.address().port;
+  const post = { method: 'POST', headers, body: 'slides' };
+  try {
+    assert.equal((await fetch(base + '/pptx', {method:'POST'})).status, 401);
+    assert.equal((await fetch(base + '/pptm', post)).status, 404);
+    assert.equal((await fetch(base + '/pptx', {headers})).status, 405);
+    const preview = fetch(base + '/pptx', post);
+    assert.deepEqual(await started.promise, ['pptx', 'slides']);
+    assert.equal((await fetch(base + '/docx', post)).status, 429);
+    assert.equal(await (await fetch(base + '/tika', {...post, method:'PUT'})).text(), 'parsed');
+    finished.resolve(Buffer.from('%PDF-1.7'));
+    const response = await preview;
+    assert.equal(response.headers.get('content-type'), 'application/pdf');
+    assert.equal(response.headers.get('content-length'), '8');
+    assert.equal(await response.text(), '%PDF-1.7');
+  } finally {
+    finished.resolve(Buffer.alloc(0));
+    gateway.closeAllConnections(); parser.closeAllConnections();
+    gateway.close(); parser.close();
+  }
+});

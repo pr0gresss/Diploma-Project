@@ -7,7 +7,7 @@ text. The assistant is **document-based**, not an open-ended chat messenger.
 
 ## Purpose and implemented scenarios
 
-1. Upload a PDF or DOCX into an owned workspace; extract text through Apache Tika.
+1. Upload a supported document into your workspace and wait for text extraction.
 2. Generate a typed quiz from a READY material with configurable count/types.
 3. Answer questions, save/resume a draft, submit and receive deterministic
    server-calculated scores and feedback.
@@ -22,8 +22,7 @@ source-bound prompt construction, strict structured-output validation, generatio
 job tracking and transactional publication, plus durable quiz drafts and grading.
 The backend does not forward arbitrary chat input unchanged to a provider.
 
-Text is the LLM input/output modality. PDF/DOCX is a document ingestion modality:
-Tika extracts text before model calls. The model never receives raw file bytes,
+Text is the LLM input/output modality. Tika extracts PDF and Office text. The worker decodes UTF-8 TXT, MD and CSV directly. The model never receives raw file bytes,
 images, audio or browser-supplied source text. Scanned documents depend on OCR
 support/quality in the selected Tika image. There is no image/audio generation.
 

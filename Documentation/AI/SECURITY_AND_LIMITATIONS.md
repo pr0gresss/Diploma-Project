@@ -113,7 +113,7 @@ before external telemetry. The example's zeros are schema placeholders, not metr
 | No moderation or typo/intent pipeline | No guarantee that inappropriate requests are classified or blocked |
 | No independently verified grounding/citations | Review generated facts against source; notes are not a reference-checking service |
 | No automatic long-context compression | Long documents are rejected; text extraction can also lose structure |
-| PDF/DOCX only | No TXT/MD/CSV uploads, raw image/audio processing or live voice |
+| PDF, DOCX, DOC, PPTX, PPT, TXT, MD and CSV | UTF-8 for text uploads. No standalone image/audio processing or live voice |
 | No streaming, inference cache or batch API | Results arrive after the whole request; repeated generation may be billable again |
 | No tenant-wide distributed budget/limiter | Multi-instance concurrency/cost protection is incomplete |
 | No validated ten-user / <10s guarantee | Must benchmark on chosen model, document size and deployment |

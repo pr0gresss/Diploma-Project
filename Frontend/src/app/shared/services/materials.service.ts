@@ -38,6 +38,10 @@ export class MaterialsService {
     return this.repository.deleteMaterial(materialId);
   }
 
+  readFile(id: string, action: 'download' | 'preview'): Observable<Blob> {
+    return this.repository.readFile(id, action);
+  }
+
   getMaterialText(materialId: string): Observable<string> {
     return this.repository.getMaterialText(materialId);
   }

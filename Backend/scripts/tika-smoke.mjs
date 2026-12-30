@@ -4,7 +4,7 @@ process.env.PROCESSING_WORKER_ENABLED = 'false';
 import 'dotenv/config';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
-import { rm } from 'node:fs/promises';
+import { readFile, rm } from 'node:fs/promises';
 import { crc32 } from 'node:zlib';
 import { NestFactory } from '@nestjs/core';
 import { ConfigService } from '@nestjs/config';
@@ -100,7 +100,7 @@ const app = await NestFactory.createApplicationContext(AppModule, {
 const prisma = app.get(PrismaService),
   materials = app.get(MaterialsService);
 const jobs = app.get(ProcessingJobsService);
-let userId, workspaceId;
+let userId, workspaceId, cachedKey;
 try {
   const version = await fetch(`${tikaUrl}/version`, {
     signal: AbortSignal.timeout(10000),
@@ -115,7 +115,25 @@ try {
   workspaceId = (
     await app.get(WorkspacesService).create(userId, { name: 'Tika smoke' })
   ).id;
+  const fixture = (ext) =>
+    readFile(new URL('../test/fixtures/office.' + ext, import.meta.url));
   for (const [extension, mimetype, buffer, expected] of [
+    ['doc', 'application/msword', await fixture('doc'), 'Sample Word document'],
+    [
+      'ppt',
+      'application/vnd.ms-powerpoint',
+      await fixture('ppt'),
+      'Second slide',
+    ],
+    [
+      'pptx',
+      'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+      await fixture('pptx'),
+      'Second slide',
+    ],
+    ['txt', 'text/plain', Buffer.from('Plain text'), 'Plain text'],
+    ['csv', 'text/csv', Buffer.from('a,b\n1,2'), '1,2'],
+    ['md', 'text/markdown', Buffer.from('# Notes'), '# Notes'],
     [
       'pdf',
       'application/pdf',
@@ -143,6 +161,18 @@ try {
         mimetype,
       },
     });
+    const original = await materials.readFile(userId, material.id, false);
+    assert.deepEqual(original.data, buffer);
+    if (process.env.PREVIEW_URL && /^(docx?|pptx?)$/.test(extension)) {
+      const rendered = await materials.readFile(userId, material.id, true);
+      assert.equal(rendered.data.subarray(0, 5).toString(), '%PDF-');
+      if (extension === 'pptx')
+        cachedKey = 'materials/' + material.id + '/preview.pdf';
+      assert.deepEqual(
+        (await materials.readFile(userId, material.id, true)).data,
+        rendered.data,
+      );
+    }
     const queued = material.processingJobs[0];
     // Scope the claim to our fixture, preserving every unrelated queue entry.
     const claimed = await prisma.$transaction(async (tx) => {
@@ -183,12 +213,20 @@ try {
           expected,
         ),
       );
-      const stored = await prisma.material.findUniqueOrThrow({ where: { id: material.id } });
+      const stored = await prisma.material.findUniqueOrThrow({
+        where: { id: material.id },
+      });
       assert.ok(stored.extractedTextKey);
       assert.ok(await app.get(OBJECT_STORAGE).exists(stored.extractedTextKey));
       await assert.rejects(
         materials.readExtractedText(randomUUID(), material.id),
       );
+    }
+    if (process.env.PREVIEW_URL && extension === 'ppt') {
+      const key = 'materials/' + material.id + '/preview.pdf';
+      assert.ok(await app.get(OBJECT_STORAGE).exists(key));
+      await materials.delete(userId, material.id);
+      assert.equal(await app.get(OBJECT_STORAGE).exists(key), false);
     }
     console.log(
       `PASS: ${expected ? extension + ' extraction, storage, object-key persistence and ownership' : 'corrupt PDF fails safely'}`,
@@ -207,6 +245,8 @@ try {
         },
       });
       await app.get(WorkspacesService).delete(userId, workspaceId);
+      if (cachedKey)
+        assert.equal(await app.get(OBJECT_STORAGE).exists(cachedKey), false);
     }
     if (userId) await prisma.user.delete({ where: { id: userId } });
   } finally {

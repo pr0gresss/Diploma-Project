@@ -38,6 +38,13 @@ function fixture(failure) {
         data = [{ type: "web", state: "up", release: { version: 1 } }];
       return Response.json(data);
     }
+    if (u.pathname === "/pptx") {
+      assert.equal(options.method, "POST");
+      assert.equal(options.headers.Authorization, "Bearer synthetic");
+      assert.equal(options.body.subarray(0, 2).toString(), "PK");
+      if (failure === "preview") return new Response(null, { status: 502 });
+      return new Response("%PDF-1.7", { headers: { "content-length": "8" } });
+    }
     if (u.pathname === "/tika")
       return new Response(
         options.headers?.Authorization ? "Deployment extraction check." : "",
@@ -123,5 +130,11 @@ test('stale main commit skips all remote app changes', async () => {
 test('failed Tika release prevents backend rollout', async () => {
   const f = fixture('tika');
   await assert.rejects(deploy(f), /Release failed/);
+  assert.deepEqual(f.order, ['tika']);
+});
+
+test('failed Office conversion stops rollout before backend migrations', async () => {
+  const f = fixture('preview');
+  await assert.rejects(deploy(f), /Office preview check failed/);
   assert.deepEqual(f.order, ['tika']);
 });

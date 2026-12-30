@@ -50,6 +50,16 @@ const environmentSchema = z
     JWT_AUDIENCE: z.string().min(1).default('ai-study-workspace-api'),
     JWT_ACCESS_TTL: z.string().min(1).default('15m'),
     STORAGE_ROOT: z.string().min(1).default('.storage'),
+    PREVIEW_URL: optionalUrl.refine(
+      (value) => !value || /^https?:\/\/[a-z0-9.-]+(:\d+)?\/?$/i.test(value),
+      'Expected preview service origin',
+    ),
+    PREVIEW_API_TOKEN: optionalText.pipe(
+      z
+        .string()
+        .regex(/^[A-Za-z0-9_-]{32,256}$/)
+        .optional(),
+    ),
     TIKA_URL: optionalUrl.refine((value) => {
       if (!value) return true;
       const url = new URL(value);
@@ -102,6 +112,16 @@ const environmentSchema = z
         code: 'custom',
         path: ['TIKA_URL'],
         message: 'TIKA_API_TOKEN requires an HTTPS Tika origin',
+      });
+    }
+    if (
+      environment.PREVIEW_API_TOKEN &&
+      !environment.PREVIEW_URL?.startsWith('https://')
+    ) {
+      context.addIssue({
+        code: 'custom',
+        path: ['PREVIEW_URL'],
+        message: 'PREVIEW_API_TOKEN requires HTTPS',
       });
     }
     if (environment.STORAGE_DRIVER === 's3') {

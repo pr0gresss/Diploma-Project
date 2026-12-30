@@ -1,3 +1,4 @@
+import { isOffice, previewKey } from './office-preview.js';
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { rethrowPrismaError } from '../../common/prisma/prisma-error.mapper.js';
@@ -127,6 +128,13 @@ export class MaterialsRepository {
     return { ...toMaterialSummary(summary), processingJobs };
   }
 
+  findOriginal(ownerUserId: string, id: string) {
+    return this.prisma.material.findFirst({
+      where: { id, workspace: { ownerUserId } },
+      select: { storageKey: true, originalFilename: true, mimeType: true },
+    });
+  }
+
   async findOwnedRaw(
     ownerUserId: string,
     materialId: string,
@@ -246,6 +254,9 @@ export class MaterialsRepository {
         });
         return [
           material.storageKey,
+          ...(isOffice(material.storageKey)
+            ? [previewKey(material.storageKey)]
+            : []),
           ...(material.extractedTextKey ? [material.extractedTextKey] : []),
           ...material.studyGuides.map((guide) => guide.storageKey),
         ];

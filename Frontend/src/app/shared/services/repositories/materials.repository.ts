@@ -51,6 +51,12 @@ export class MaterialsRepository {
     return this.http.delete<void>(`${this.baseUrl}/materials/${materialId}`);
   }
 
+  readFile(id: string, action: 'download' | 'preview'): Observable<Blob> {
+    return this.http.get(this.baseUrl + '/materials/' + id + '/' + action, {
+      responseType: 'blob',
+    });
+  }
+
   getMaterialText(materialId: string): Observable<string> {
     return this.http.get(`${this.baseUrl}/materials/${materialId}/text`, {
       responseType: 'text',
