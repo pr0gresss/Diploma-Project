@@ -103,7 +103,7 @@ export class ProcessingJobsRepository {
    * Claims the oldest queued job with `FOR UPDATE SKIP LOCKED`. Two workers
    * can call this concurrently and never receive the same row.
    */
-  async claimNextQueued(): Promise<
+  async claimNextQueued(textOnly = false): Promise<
     | (ProcessingJobSummary & {
         material: {
           id: string;
@@ -121,6 +121,7 @@ export class ProcessingJobsRepository {
           FROM processing_jobs queued
           JOIN materials material ON material.id = queued.material_id
           WHERE queued.status = 'QUEUED' AND queued.job_type = 'EXTRACT_TEXT'
+            AND (NOT ${textOnly} OR material.mime_type IN ('text/plain','text/markdown','text/csv'))
           ORDER BY queued.created_at ASC, queued.id ASC
           FOR UPDATE OF material SKIP LOCKED
           LIMIT 1

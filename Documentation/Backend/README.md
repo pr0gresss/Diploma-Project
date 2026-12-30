@@ -15,7 +15,7 @@ src/
 ├── common/           # domain errors, pagination, Prisma error mapping, structured logging
 ├── config/           # Zod environment validation
 ├── infrastructure/
-│   ├── files/        # PDF/DOCX upload validation (MIME, extension, size, magic bytes)
+│   ├── files/        # Workspace upload validation (MIME, extension, size, magic bytes)
 │   └── storage/      # @nestjs/storage adapter (local disk in development, S3/R2 in production)
 ├── modules/
 │   ├── auth/         # registration, sign-in, JWT bearer provider

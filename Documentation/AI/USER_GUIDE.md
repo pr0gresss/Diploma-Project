@@ -4,7 +4,7 @@
 
 1. Start the [local containers](../Deployment/README.md), or open the deployed
    website after its deployment has been verified. Register or sign in.
-2. Create/open a workspace. Upload your own valid PDF or DOCX, up to 10 MiB.
+2. Create/open a workspace. Upload files up to 10 MiB each. Supported formats include PDF, DOCX, DOC, PPTX, PPT, TXT, MD and CSV. Use UTF-8 for text files.
    Do not upload secrets or documents you are not permitted to send to a provider.
 3. Wait for extraction. Material state progresses through UPLOADED/PROCESSING to
    READY, or FAILED if extraction cannot complete. Generation requires READY.
@@ -83,6 +83,12 @@ See [API examples](API.md) and [note lifecycle](../Backend/AI/STUDY_NOTE_GENERAT
 | Timeout / ambiguous POST | Inspect jobs/quizzes/notes before retrying; completed work may exist. |
 
 Review generated facts against the source. Structural validation is not fact
-checking, and an explanation can still be wrong. PDF/DOCX extraction may lose
+checking, and an explanation can still be wrong. PDF and Office extraction may lose
 tables/layout, and scanned files depend on OCR. Source text is sent to OpenAI
 when generating; save only documents appropriate for that data flow.
+
+## Preview and download
+
+Select a filename or choose **Preview** from its menu. Use the arrows to change pages or slides and select the zoom percentage to fit the width. Press Escape to return. Checkboxes still select sources for study notes and quizzes.
+
+Choose **Download** in the menu or viewer to save the original file under its original filename, even if extraction failed or you changed its display name. Office previews are static and may differ in layout. If conversion fails, the viewer shows extracted text when available. Markdown over 200,000 characters opens as plain text. CSV previews use the first row as headings and show up to 10,000 data rows in pages of 50. CSV files with more than 256 columns in the preview open as plain text.

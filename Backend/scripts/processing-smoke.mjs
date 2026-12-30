@@ -63,6 +63,11 @@ try {
     });
   }
   const material = await upload();
+  assert.equal(
+    await jobs.claimNextQueued(true),
+    null,
+    'Text-only workers skip queued PDFs',
+  );
   const claims = await Promise.all([
     jobs.claimNextQueued(),
     jobs.claimNextQueued(),

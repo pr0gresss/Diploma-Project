@@ -102,7 +102,7 @@ function renderReference(document) {
       );
     if (multipart)
       lines.push(
-        'Multipart body: required `file` (PDF/DOCX, maximum 10 MiB), optional `displayName`.',
+        'Multipart body: required `file` (PDF/DOCX/DOC/PPTX/PPT/TXT/MD/CSV, maximum 10 MiB), optional `displayName`.',
         '',
       );
     lines.push('### Responses', '');

@@ -64,7 +64,7 @@ and **unmeasured** identify work that documentation cannot complete.
 | Smart compression/context-window handling | Partial bounds/rejection only; no compression/chunking/summarization. |
 | User profiles/preferences | Partial: accounts, saved model/key, workspaces, drafts/results; no adaptive tutoring profile. |
 | Adapt style/remember facts/formality-length-level settings | Missing. Question count/types are output options, not conversational personalization. |
-| Additional document modality | Implemented PDF/DOCX ingestion -> text extraction; no direct model file/vision input. OCR depends on Tika. |
+| Additional document modality | PDF, DOCX, DOC, PPTX, PPT, TXT, MD and CSV ingestion -> text extraction; no direct model file/vision input. OCR depends on Tika. |
 | Images/audio generation or analysis | Missing as dedicated features; no voice or model image input. |
 | Structured tables/CSV processing | Missing dedicated CSV input/analysis; extraction may flatten document tables. |
 

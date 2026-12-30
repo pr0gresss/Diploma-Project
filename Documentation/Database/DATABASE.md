@@ -104,7 +104,7 @@ defined by responsibility, not by separate schemas or servers.
 | Layer | Tables / objects | Responsibility |
 | --- | --- | --- |
 | **Identity and access** | `users`, `workspaces` | Accounts and the ownership boundary for all student content |
-| **Content ingestion** | `materials`, `processing_jobs` | Uploaded PDF/DOCX metadata and the durable extraction/generation queue |
+| **Content ingestion** | `materials`, `processing_jobs` | Uploaded material metadata and the durable extraction/generation queue |
 | **Learning resources** | `study_guides`, `quizzes`, `quiz_questions`, `question_options` | AI-generated guides and the relational quiz structure |
 | **Assessment** | `quiz_attempts`, `quiz_attempt_answers` | Submitted attempts and per-question grading snapshots |
 | **Reporting** | `v_user_quiz_progress` (view) | Aggregated progress per user and quiz |
@@ -113,7 +113,7 @@ There is also a **storage split** inside the application:
 
 - **PostgreSQL** owns metadata, relationships, status, quiz structure, grading and
   access-control-relevant identifiers.
-- **Private object storage (R2)** owns the original PDF/DOCX bytes, extracted `.txt`
+- **Private object storage (R2)** owns the original file bytes, cached PDF previews, extracted `.txt`
   files and generated Markdown guides. PostgreSQL references them with immutable
   object keys (`materials.storage_key`, `materials.extracted_text_key`,
   `study_guides.storage_key`). No file body, binary blob or Markdown document is
@@ -438,7 +438,7 @@ A named container of materials owned by one user.
 
 ### 6.5 `materials`
 
-Metadata for one uploaded PDF/DOCX file. File bodies live in private object storage.
+Metadata for one uploaded file. File bodies live in private object storage.
 
 | Column | Type | Null | Default | Key / constraint | Description |
 | --- | --- | --- | --- | --- | --- |
@@ -446,7 +446,7 @@ Metadata for one uploaded PDF/DOCX file. File bodies live in private object stor
 | `workspace_id` | `uuid` | no | — | FK → `workspaces.id`, `ON DELETE CASCADE` | Parent workspace |
 | `original_filename` | `varchar(255)` | no | — | Non-blank | Name as uploaded; immutable |
 | `display_name` | `varchar(255)` | no | — | Non-blank | Editable user-visible name |
-| `mime_type` | `varchar(100)` | no | — | `CHECK` in (`application/pdf`, DOCX MIME) | Validated document type |
+| `mime_type` | `varchar(100)` | no | — | `CHECK` on eight supported MIME types | Validated document type |
 | `size_bytes` | `bigint` | no | — | `CHECK` 1 … 10,485,760 | Exact upload size in bytes |
 | `storage_key` | `text` | no | — | `UNIQUE`, non-blank | Immutable private object key for the original |
 | `extracted_text_key` | `text` | yes | `NULL` | `UNIQUE`, null-or-non-blank | Object key for Tika-extracted `.txt`; set only on success |
@@ -465,7 +465,7 @@ Metadata for one uploaded PDF/DOCX file. File bodies live in private object stor
   `materials_display_name_nonblank_check`,
   `materials_storage_key_nonblank_check`,
   `materials_extracted_text_key_nonblank_check`.
-- `materials_mime_type_check` — only PDF and DOCX are accepted.
+- `materials_mime_type_check` — PDF, DOCX, DOC, PPTX, PPT, TXT, MD and CSV are accepted after migration 20261230120000_material_formats.
 - `materials_size_bytes_check` — at least 1 byte and at most 10 MiB.
 - `materials_ready_requires_extracted_text_check` — a `READY` material always has an
   extracted-text key.

@@ -26,10 +26,10 @@ holds document bodies; PostgreSQL holds their keys and relational metadata.
 
 ## Source and generation lifecycle
 
-1. Upload accepts PDF/DOCX only, validates size, extension, MIME and signatures,
+1. Upload accepts PDF, DOCX, DOC, PPTX, PPT, TXT, MD and CSV, validates size, extension, MIME and signatures,
    stores the original privately and enqueues EXTRACT_TEXT.
 2. A poller claims one job at a time per process; atomic database claims support
-   multiple pollers. It requests text from Tika, bounds output to 20 MiB, strips
+   multiple pollers. It decodes UTF-8 text directly or requests Office and PDF text from Tika, bounds output to 20 MiB, strips
    NUL characters and whitespace, then saves extracted text and marks READY.
 3. Quiz/note generation uses only the authenticated user's owned READY material.
    The caller supplies options/title, not source content, URLs or custom prompts.

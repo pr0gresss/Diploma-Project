@@ -3,7 +3,7 @@
 Canonical contract: [generated OpenAPI](../Backend/API/reference/openapi.json),
 [endpoint list](../Backend/API/reference/endpoints.md), and
 [authentication/errors](../Backend/API/reference/authentication-and-errors.md).
-The specification currently describes 47 operations across the whole application.
+The specification currently describes 49 operations across the whole application.
 This guide covers the AI workflow; it does not replace generated schemas.
 
 Use direct backend paths below (local origin http://localhost:3000). Through the
@@ -49,7 +49,9 @@ persistence, not proof of provider access, credit or generation compatibility.
 
 | Method / path | Input and behavior | Success |
 | --- | --- | --- |
-| POST /workspaces/{workspaceId}/materials | Multipart: one `file` (PDF/DOCX, 1 byte-10 MiB), optional displayName; stores original and queues extraction | 201 Material summary |
+| GET /materials/{materialId}/download | Owner downloads the original independently of extraction | 200 attachment |
+| GET /materials/{materialId}/preview | Owner previews a document or UTF-8 content | 200 PDF or text |
+| POST /workspaces/{workspaceId}/materials | Multipart: one `file` (PDF, DOCX, DOC, PPTX, PPT, TXT, MD and CSV, 1 byte-10 MiB), optional displayName; stores original and queues extraction | 201 Material summary |
 | GET /materials/{materialId} | Owned material and processing metadata | 200 Material details |
 | GET /materials/{materialId}/jobs | Owned material processing/generation jobs | 200 job array |
 | POST /materials/{materialId}/extraction/retry | Retry uploaded/failed material extraction subject to service rules | 201 processing job |

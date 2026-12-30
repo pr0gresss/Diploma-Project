@@ -130,27 +130,6 @@ button {
 .file-action-menu .danger-action {
   color: var(--error);
 }
-.tabs > button,
-.tabs > a {
-  position: relative;
-  padding: 0 0 10px;
-  font-size: 13px;
-  color: var(--muted);
-}
-.tabs .active {
-  color: var(--brand);
-  font-weight: 600;
-}
-.tabs .active::after {
-  content: '';
-  position: absolute;
-  left: -3px;
-  right: 0;
-  bottom: -1px;
-  height: 2px;
-  border-radius: 1px;
-  background: var(--brand);
-}
 .workspace-grid {
   display: flex;
   flex-direction: column;
@@ -337,12 +316,6 @@ button {
     display: inline-grid;
     min-width: 44px;
     min-height: 44px;
-  }
-  .tabs {
-    gap: 18px !important;
-  }
-  .tabs .active::after {
-    width: 65px;
   }
   .workspace-grid {
     display: flex;
@@ -531,4 +504,31 @@ button {
     width: 16px;
     height: 16px;
   }
+}
+
+.file-name {
+  text-align: left;
+  cursor: pointer;
+}
+.file-name:hover,
+.file-name:focus-visible {
+  text-decoration: underline;
+}
+.file-action-menu {
+  max-height: calc(100dvh - 16px);
+  overflow-y: auto;
+}
+
+.file-action-menu button {
+  gap: 8px;
+  padding: 0 7px;
+}
+.file-action-menu svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }

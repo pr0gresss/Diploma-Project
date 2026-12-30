@@ -1,3 +1,4 @@
+import { FilePreviewComponent } from './file-preview.component';
 import { GenerateQuizDialogComponent } from '../../shared/components/generate-quiz-dialog.component';
 import { GenerateStudyNoteDialogComponent } from '../../shared/components/generate-study-note-dialog.component';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -5,6 +6,8 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  ElementRef,
+  viewChild,
   computed,
   effect,
   inject,
@@ -32,6 +35,7 @@ import { DeleteFileDialogComponent } from './delete-file-dialog.component';
   selector: 'app-workspace-page',
   standalone: true,
   imports: [
+    FilePreviewComponent,
     RouterLink,
     IconComponent,
     WorkspaceTabsComponent,
@@ -140,6 +144,8 @@ export class WorkspacePageComponent {
         return;
       }
 
+      this.previewFile.set(null);
+      this.downloadError.set('');
       this.activeWorkspaceId = workspaceId;
       this.overviewSubscription?.unsubscribe();
 
@@ -243,6 +249,50 @@ export class WorkspacePageComponent {
     this.menuOpen.set(false);
   }
 
+  readonly previewFile = signal<WorkspaceFile | null>(null);
+  readonly downloadError = signal('');
+  openPreview(file: WorkspaceFile) {
+    this.closeFileMenu();
+    this.downloadError.set('');
+    this.previewFile.set(file);
+  }
+  download(file: WorkspaceFile) {
+    this.closeFileMenu();
+    this.downloadError.set('');
+    this.materials
+      .readFile(file.id, 'download')
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (blob) => {
+          const link = document.createElement('a');
+          link.download = file.originalFilename;
+          link.href = URL.createObjectURL(blob);
+          link.click();
+          setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+        },
+        error: (error: HttpErrorResponse) => {
+          if (error.status === 404) this.fileMissing();
+          else this.downloadError.set('Download failed. Please try again.');
+        },
+      });
+  }
+  fileMissing() {
+    this.previewFile.set(null);
+    this.downloadError.set('This file is no longer available.');
+    if (this.activeWorkspaceId) this.loadOverview(this.activeWorkspaceId);
+  }
+
+  private trigger?: HTMLElement;
+  readonly fileActions = viewChild<ElementRef<HTMLElement>>('fileActions');
+  stepMenu(event: Event, direction: number) {
+    event.preventDefault();
+    const items = Array.from(this.fileActions()?.nativeElement.querySelectorAll('button') ?? []);
+    if (items.length)
+      items[
+        (items.indexOf(event.target as HTMLButtonElement) + direction + items.length) % items.length
+      ].focus();
+  }
+
   toggleFileMenu(file: WorkspaceFile, event: Event): void {
     if (this.fileMenuOpen() && this.fileMenuTarget()?.id === file.id) {
       this.fileMenuOpen.set(false);
@@ -256,16 +306,19 @@ export class WorkspacePageComponent {
     const preferredLeft = rect.right - menuWidth;
     const left = Math.max(12, Math.min(preferredLeft, window.innerWidth - menuWidth - 12));
 
+    this.trigger = button;
     this.fileMenuTarget.set(file);
+    requestAnimationFrame(() => this.fileActions()?.nativeElement.querySelector('button')?.focus());
     this.fileMenuStyle.set({
       position: 'fixed',
-      top: `${rect.bottom + gap}px`,
+      top: `${rect.bottom + 196 < window.innerHeight ? rect.bottom + gap : Math.max(8, rect.top - 188)}px`,
       left: `${left}px`,
     });
     this.fileMenuOpen.set(true);
   }
 
   closeFileMenu(): void {
+    if (this.fileMenuOpen()) this.trigger?.focus();
     this.fileMenuOpen.set(false);
   }
 
@@ -423,9 +476,13 @@ export class WorkspacePageComponent {
         ? 'background:var(--doc-bg);color:var(--doc-ink)'
         : kind === 'PPT'
           ? 'background:var(--ppt-bg);color:var(--ppt-ink)'
-          : kind === 'TXT'
-            ? 'background:var(--surface-tint);color:var(--muted)'
-            : 'background:var(--pdf-bg);color:var(--pdf-ink)';
+          : kind === 'CSV'
+            ? 'background:var(--csv-bg);color:var(--csv-ink)'
+            : kind === 'MD'
+              ? 'background:var(--md-bg);color:var(--md-ink)'
+              : kind === 'TXT'
+                ? 'background:var(--surface-tint);color:var(--muted)'
+                : 'background:var(--pdf-bg);color:var(--pdf-ink)';
     return `${palette};width:30px;height:35px;border-radius:5px;display:grid;place-items:center;font-size:8px;font-weight:600;flex:none`;
   }
 
@@ -437,6 +494,8 @@ export class WorkspacePageComponent {
   }
 
   private reset(): void {
+    this.previewFile.set(null);
+    this.downloadError.set('');
     this.files.set([]);
     this.generationMaterials.set([]);
     this.notesCount.set(0);
@@ -491,7 +550,7 @@ export class WorkspacePageComponent {
           this.uploadError.set(
             this.apiErrorMessage(
               error,
-              'Upload failed. Use a PDF or DOCX file under 10 MB and try again.',
+              'Upload failed. Use a supported file up to 10 MiB and try again.',
             ),
           );
           this.uploading.set(false);

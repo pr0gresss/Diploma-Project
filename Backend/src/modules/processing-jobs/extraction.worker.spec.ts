@@ -43,6 +43,27 @@ describe('Extraction polling and recovery', () => {
       }
     },
   );
+  it.each(['txt', 'md', 'csv'])('extracts %s without Tika', async (ext) => {
+    const jobs = {
+      recoverStaleJobs: vi.fn(),
+      claimNextJob: vi.fn().mockResolvedValue({
+        id: 'job',
+        material: { storageKey: 'original.' + ext },
+      }),
+      completeExtraction: vi.fn(),
+      failExtraction: vi.fn(),
+    };
+    const worker = new ExtractionWorker(
+      new ConfigService({ PROCESSING_WORKER_ENABLED: 'true', TIKA_URL: '' }),
+      jobs as unknown as ProcessingJobsService,
+      {
+        get: async () => Buffer.from('\ufeffŽąsis,東京'),
+      } as unknown as ObjectStorage,
+    );
+    await worker.runOnce();
+    expect(jobs.claimNextJob).toHaveBeenCalledWith(true);
+    expect(jobs.completeExtraction).toHaveBeenCalledWith('job', 'Žąsis,東京');
+  });
   function setup(values: Record<string, unknown> = {}) {
     const jobs = {
       recoverStaleJobs: vi.fn().mockResolvedValue(0),
@@ -72,6 +93,6 @@ describe('Extraction polling and recovery', () => {
     await worker.runOnce();
     await worker.runOnce();
     expect(jobs.recoverStaleJobs).toHaveBeenCalledTimes(1);
-    expect(jobs.claimNextJob).not.toHaveBeenCalled();
+    expect(jobs.claimNextJob).toHaveBeenCalledWith(true);
   });
 });

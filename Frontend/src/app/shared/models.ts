@@ -1,6 +1,7 @@
-export type FileKind = 'PDF' | 'DOC' | 'PPT' | 'TXT';
+export type FileKind = 'PDF' | 'DOC' | 'PPT' | 'TXT' | 'MD' | 'CSV';
 
 export interface WorkspaceFile {
+  originalFilename: string;
   id: string;
   name: string;
   kind: FileKind;

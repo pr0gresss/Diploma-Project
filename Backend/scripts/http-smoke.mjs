@@ -110,9 +110,30 @@ try {
   };
   await call('POST', `/workspaces/${workspace.id}/materials`, {
     token,
-    body: makeUpload('not a document', 'bad.txt', 'text/plain'),
+    body: makeUpload('not a document', 'bad.exe', 'application/octet-stream'),
     status: 415,
   });
+  for (const [ext, mime] of [
+    ['md', 'text/plain'],
+    ['txt', 'text/plain'],
+    ['csv', 'application/vnd.ms-excel'],
+  ]) {
+    const source = 'Topic,example\nWords,Žąsis';
+    const uploaded = await call(
+      'POST',
+      '/workspaces/' + workspace.id + '/materials',
+      { token, body: makeUpload(source, 'sample.' + ext, mime), status: 201 },
+    );
+    for (const action of ['preview', 'download']) {
+      const response = await fetch(
+        base + '/materials/' + uploaded.id + '/' + action,
+        { headers: { Authorization: 'Bearer ' + token } },
+      );
+      assert.equal(response.status, 200);
+      assert.equal(await response.text(), source);
+    }
+    await call('DELETE', '/materials/' + uploaded.id, { token, status: 204 });
+  }
   const material = await call('POST', `/workspaces/${workspace.id}/materials`, {
     token,
     body: makeUpload(
@@ -131,6 +152,20 @@ try {
     token,
     body: { displayName: 'Transaction notes' },
   });
+  for (const action of ['download', 'preview']) {
+    const path = '/materials/' + material.id + '/' + action;
+    await call('GET', path, { token: stranger.accessToken, status: 404 });
+    const response = await fetch(base + path, {
+      headers: { Authorization: 'Bearer ' + token },
+    });
+    assert.equal(response.status, 200);
+    assert.equal(await response.text(), '%PDF-1.7\n% Upload fixture\n%%EOF\n');
+    if (action === 'download')
+      assert.match(
+        response.headers.get('content-disposition'),
+        /attachment.*notes.pdf/,
+      );
+  }
   await call('GET', `/materials/${material.id}/text`, { token, status: 404 });
   await call('GET', `/materials/${material.id}/jobs`, { token });
   await call('POST', `/materials/${material.id}/extraction/retry`, {
@@ -255,7 +290,7 @@ try {
   await call('POST', `/quiz-drafts/${draft.id}/submit`, {
     token,
     status: 400,
-    body: { revision: 0 },
+    body: { revision: -1 },
   });
   await call('PUT', `/quiz-drafts/${draft.id}`, {
     token,
@@ -503,14 +538,9 @@ try {
     token: stranger.accessToken,
     status: 404,
   });
-  await call('DELETE', `/quizzes/${quiz.id}`, { token, status: 409 });
   await call('DELETE', `/materials/${material.id}`, { token, status: 409 });
   await call('DELETE', `/workspaces/${workspace.id}`, { token, status: 409 });
-  // Remove only this test's assessment history to exercise eligible deletion routes.
-  await prisma.quizDraft.deleteMany({ where: { userId: registered.user.id } });
-  await prisma.quizAttempt.deleteMany({
-    where: { userId: registered.user.id },
-  });
+  // Deleting a quiz also removes its attempts, allowing parent deletion.
   await call('DELETE', `/quizzes/${quiz.id}`, { token, status: 204 });
   await call('DELETE', `/materials/${material.id}`, { token, status: 204 });
   await call('DELETE', `/workspaces/${workspace.id}`, { token, status: 204 });

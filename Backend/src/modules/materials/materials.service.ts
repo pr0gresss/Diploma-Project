@@ -1,3 +1,4 @@
+import { convertOffice, isOffice, previewKey } from './office-preview.js';
 import { randomUUID } from 'node:crypto';
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { ConflictError, NotFoundError } from '../../common/errors/index.js';
@@ -47,7 +48,7 @@ export class MaterialsService {
       throw new NotFoundError('Workspace not found');
     }
 
-    const file = validateMaterialFile(input.file);
+    const file = await validateMaterialFile(input.file);
     const displayName =
       input.displayName === undefined
         ? file.displayName
@@ -162,6 +163,36 @@ export class MaterialsService {
     }
 
     return this.processingJobsService.enqueueExtraction(materialId);
+  }
+
+  async readFile(owner: string, id: string, preview: boolean) {
+    const material = await this.materialsRepository.findOriginal(owner, id);
+    if (!material) throw new NotFoundError('Material not found');
+    const { storageKey, originalFilename, mimeType } = material;
+    if (!preview || !isOffice(storageKey)) {
+      return {
+        data: await this.storage.get(storageKey),
+        originalFilename,
+        mimeType,
+      };
+    }
+    const key = previewKey(storageKey);
+    let data: Buffer;
+    if (await this.storage.exists(key)) {
+      data = await this.storage.get(key);
+    } else {
+      data = await convertOffice(
+        storageKey,
+        await this.storage.get(storageKey),
+      );
+      await this.storage.put(key, data);
+      // Deletion may have completed while LibreOffice was running.
+      if (!(await this.materialsRepository.findOriginal(owner, id))) {
+        await this.cleanupKeys([key]);
+        throw new NotFoundError('Material not found');
+      }
+    }
+    return { data, originalFilename, mimeType: 'application/pdf' };
   }
 
   async readExtractedText(

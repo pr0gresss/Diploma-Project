@@ -48,7 +48,7 @@ app.get(UsersRepository).findById = async (id) =>
   id === user.id ? user : null;
 setupOpenApi(app);
 const { HEALTH_POOL } = await import('../dist/health.controller.js');
-app.get(HEALTH_POOL).query = async () => ({rows:[{value:1}]});
+app.get(HEALTH_POOL).query = async () => ({ rows: [{ value: 1 }] });
 try {
   await app.listen(0, '127.0.0.1');
   const base = await app.getUrl();
@@ -64,7 +64,7 @@ try {
       .filter((method) => item[method])
       .map((method) => ({ path, method, ...item[method] })),
   );
-  assert.equal(operations.length, 47);
+  assert.equal(operations.length, 49);
   for (const field of ['apiKey', 'ciphertext', 'nonce', 'tag']) {
     assert.ok(!(field in document.components.schemas.AiSettings.properties));
   }
@@ -90,6 +90,8 @@ try {
       /claim|completeExtraction|failExtraction/.test(operation.operationId),
     ),
   );
+  for (const action of ['preview', 'download'])
+    assert.ok(document.paths['/materials/{materialId}/' + action].get);
   const upload = document.paths['/workspaces/{workspaceId}/materials'].post;
   const uploadBody = upload.requestBody.content['multipart/form-data'].schema;
   assert.equal(upload.requestBody.required, true);

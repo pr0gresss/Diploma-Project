@@ -1,3 +1,4 @@
+import { isOffice, previewKey } from '../materials/office-preview.js';
 import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service.js';
 import { rethrowPrismaError } from '../../common/prisma/prisma-error.mapper.js';
@@ -140,6 +141,8 @@ export class WorkspacesRepository {
         const keys = new Set<string>();
         for (const material of materials) {
           keys.add(material.storageKey);
+          if (isOffice(material.storageKey))
+            keys.add(previewKey(material.storageKey));
           if (material.extractedTextKey) keys.add(material.extractedTextKey);
           for (const guide of material.studyGuides) keys.add(guide.storageKey);
         }

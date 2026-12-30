@@ -65,12 +65,19 @@ export class ExtractionWorker
       this.lastRecovery = Date.now();
     }
     const base = this.config.get<string>('TIKA_URL');
-    if (!base || this.stopping) return;
-    const job = await this.jobs.claimNextJob();
+    if (this.stopping) return;
+    const job = await this.jobs.claimNextJob(!base);
     if (!job) return;
     try {
       const original = await this.storage.get(job.material.storageKey);
-      if (this.stopping) throw new Error('Worker stopped');
+      if (/\.(txt|md|csv)$/i.test(job.material.storageKey)) {
+        await this.jobs.completeExtraction(
+          job.id,
+          new TextDecoder('utf-8', { fatal: true }).decode(original),
+        );
+        return;
+      }
+      if (!base || this.stopping) throw new Error('Worker stopped');
       this.controller = new AbortController();
       const token = this.config.get<string>('TIKA_API_TOKEN');
       const response = await fetch(`${base.replace(/\/+$/, '')}/tika`, {

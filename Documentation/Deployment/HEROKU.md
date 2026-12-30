@@ -16,6 +16,7 @@ flowchart LR
   BE --> R2[(Private Cloudflare R2)]
   BE -->|HTTPS + shared bearer token| Gateway[Tika app: Node gateway]
   Gateway -->|loopback:9998| Java[Java Tika parser]
+  Gateway -->|stdin / stdout| Office[LibreOffice preview converter]
   BE -->|HTTPS + per-user credential| OpenAI[OpenAI API]
   Release[Backend release task] --> PG
 ```
@@ -26,7 +27,7 @@ flowchart LR
 | --- | --- |
 | `CI/heroku/backend.Dockerfile` | Heroku runtime and migration release targets |
 | `CI/heroku/prepare-migrations.mjs`, `prisma.config.ts`, `migrate.mjs`, `verify-history.mjs` | Generate separate SQL profile and refuse incompatible history |
-| `CI/heroku/tika.Dockerfile`, `start-tika.mjs`, `tika-gateway.mjs` | Authenticated public gateway and supervised loopback Java |
+| `CI/heroku/tika.Dockerfile`, `start-tika.mjs`, `tika-gateway.mjs` | Authenticated gateway, loopback Java and isolated Office conversion |
 | `CI/frontend.Dockerfile`, `CI/nginx.conf.template` | Shared frontend; local defaults or Heroku PORT/API_ORIGIN |
 
 `docker-compose.yml`, `CI/backend.Dockerfile` and canonical Prisma migrations are
@@ -122,7 +123,7 @@ before production schema changes.
 The Heroku router has an approximately 30-second initial response window. The
 gateway cancels parsing at 27 seconds; slow documents can fail. Synchronous AI
 may also exceed the router limit. Larger application timeouts cannot fix this.
-Tika starts with a 512 MiB heap setting, but parent/child JVM/native/OCR overhead
+The parser app can run one LibreOffice conversion alongside extraction. Tika starts with a 512 MiB heap setting, but parent/child JVM/native/OCR overhead
 needs additional dyno memory; start testing with at least 1 GiB and measure.
 No production sizing or paid resource is provisioned by this documentation.
 
